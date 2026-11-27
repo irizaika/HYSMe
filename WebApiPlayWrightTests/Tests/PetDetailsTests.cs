@@ -23,7 +23,7 @@ public class PetDetailsTests : AuthenticatedPageTest
 
         await Expect(Page)
             .ToHaveURLAsync(
-                new Regex("/Pets/Details/\\d+")
+                new Regex("/PetDetails/Index/\\d+")
             );
 
 
@@ -49,7 +49,7 @@ public class PetDetailsTests : AuthenticatedPageTest
 
         await Expect(Page)
             .ToHaveURLAsync(
-                new Regex("/Pets/Details/\\d+")
+                new Regex("/PetDetails/Index/\\d+")
             );
 
 

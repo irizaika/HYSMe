@@ -22,7 +22,7 @@ public class HomePageTests : AuthenticatedPageTest
 
         await Expect(Page)
             .ToHaveURLAsync(
-                new Regex("/Pets/Details/\\d+")
+                new Regex("/PetDetails/Index/\\d+")
             );
 
 

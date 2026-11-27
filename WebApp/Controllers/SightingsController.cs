@@ -5,12 +5,12 @@ using WebApp.Services.Interfaces;
 
 namespace WebApp.Controllers
 {
-    public class SightingsController : Controller
+    public class SightingController : Controller
     {
         private readonly IPetSightingService _petSightingService;
         private readonly IFileService _fileService;
 
-        public SightingsController(IPetSightingService petSightingService, IFileService fileService)
+        public SightingController(IPetSightingService petSightingService, IFileService fileService)
         {
             _petSightingService = petSightingService;
             _fileService = fileService;

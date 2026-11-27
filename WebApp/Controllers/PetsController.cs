@@ -189,23 +189,6 @@ namespace WebApp.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(int id, string? returnUrl)
-        {
-            ViewBag.ReturnUrl = returnUrl;
-
-            var response = await _petService.GetPetByIdAsync(id);
-
-            if (response == null || !response.IsSuccess || response.Data == null)
-                return NotFound();
-
-            var petDto = response.Data;
-
-            var pet = MapperHelper.MapToEntity(petDto);
-
-            return View(pet);
-        }
-
-        [HttpGet]
         public async Task<IActionResult> Search(
           string? search,
           int page = 1)

@@ -7,7 +7,7 @@
         });
 
         window.location.href =
-            `/Pets/Details/${id}?${params.toString()}`;
+            `/PetDetails/Index/${id}?${params.toString()}`;
     }
 
     function goToLogin(id) {
