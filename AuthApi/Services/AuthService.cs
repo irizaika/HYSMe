@@ -22,6 +22,21 @@ namespace AuthApi.Services
             _roleManager = roleManager;
         }
 
+        public async Task<UserSummaryDto?> GetUserById(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null)
+            {
+                return null;
+            }
+
+            return new UserSummaryDto
+            {
+                ID = user.Id,
+                Name = user.Name
+            };
+        }
+
         public async Task<bool> AssignRole(string email, string roleName)
         {
             var user = await _userManager.FindByEmailAsync(email);

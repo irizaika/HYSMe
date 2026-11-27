@@ -8,5 +8,6 @@ namespace AuthApi.Services.Interfaces
         Task<List<Error>?> Register(RegistrationRequestDto registrationRequestDto);
         Task<LoginResponseDto> Login(LoginRequestDto loginRequestDto);
         Task<bool> AssignRole(string email, string roleName);
+        Task<UserSummaryDto?> GetUserById(string userId);
     }
 }

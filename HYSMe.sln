@@ -34,6 +34,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{7A20
 		runteste2e.ps1 = runteste2e.ps1
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingApi", "MessagingApi\MessagingApi.csproj", "{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -72,6 +74,10 @@ Global
 		{5A1CE7B7-80DF-468E-BA76-5E4C8CD4F737}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5A1CE7B7-80DF-468E-BA76-5E4C8CD4F737}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5A1CE7B7-80DF-468E-BA76-5E4C8CD4F737}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

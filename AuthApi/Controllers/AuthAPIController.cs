@@ -44,6 +44,18 @@ namespace AuthApi.Controllers
             return Ok(ApiResponse<LoginResponseDto>.Success(result));
         }
 
+        [HttpGet("users/{userId}")]
+        public async Task<IActionResult> GetUserById(string userId)
+        {
+            var user = await _authService.GetUserById(userId);
+            if (user is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(user);
+        }
+
         [HttpPost("assign-role")]
         public async Task<IActionResult> AssignRole([FromBody] AssignRoleDto model)
         {
