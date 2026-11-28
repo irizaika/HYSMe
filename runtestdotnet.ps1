@@ -1,14 +1,34 @@
+
 $ErrorActionPreference = "Stop"
 
 Write-Host "Running unit and integration tests..." -ForegroundColor Cyan
 
-dotnet test AuthApi.UnitTests\AuthApi.UnitTests.csproj --no-restore
-dotnet test AuthApi.IntegrationTests\AuthApi.IntegrationTests.csproj --no-restore
-dotnet test PetApi.IntegrationTests\PetApi.IntegrationTests.csproj --no-restore
+$testProjects = @(
+    ".\AuthApi.UnitTests\AuthApi.UnitTests.csproj",
+    ".\AuthApi.IntegrationTests\AuthApi.IntegrationTests.csproj",
+    ".\PetApi.IntegrationTests\PetApi.IntegrationTests.csproj"
+)
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Tests failed." -ForegroundColor Red
-    exit $LASTEXITCODE
+$failedProjects = @()
+
+foreach ($project in $testProjects) {
+    Write-Host "`nRunning $project..." -ForegroundColor Yellow
+
+    dotnet test $project --no-restore
+
+    if ($LASTEXITCODE -ne 0) {
+        $failedProjects += $project
+        Write-Host "FAILED: $project" -ForegroundColor Red
+    }
 }
 
-Write-Host "All unit and integration tests passed." -ForegroundColor Green
+if ($failedProjects.Count -gt 0) {
+    Write-Host "`nSome tests failed:" -ForegroundColor Red
+    $failedProjects | ForEach-Object {
+        Write-Host " - $_"
+    }
+    exit 1
+}
+
+Write-Host "`nAll tests passed!" -ForegroundColor Green
+exit 0

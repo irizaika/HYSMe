@@ -1,6 +1,8 @@
 ﻿
+using System.Net;
 using System.Net.Http.Json;
 using Contracts.Models;
+using Microsoft.Extensions.DependencyInjection;
 using PetsApi.Data;
 using PetsApi.Models;
 

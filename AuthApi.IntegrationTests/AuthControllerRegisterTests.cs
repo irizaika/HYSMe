@@ -2,6 +2,8 @@ using AuthApi.Data;
 using AuthApi.Models;
 using Contracts.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace AuthApi.IntegrationTests

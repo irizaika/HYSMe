@@ -1,6 +1,7 @@
 using AuthApi.Data;
 using AuthApi.Models;
 using Contracts.Models;
+using System.Net;
 using System.Net.Http.Json;
 
 
