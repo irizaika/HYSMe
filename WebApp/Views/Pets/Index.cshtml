@@ -7,7 +7,7 @@
 
         <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-danger"
-                    onclick="LostPetPageController.handleReportClick()">
+                    onclick="PetsPage.handleReportClick()">
                 + Report Lost
             </button>
         </div>
@@ -32,28 +32,15 @@
 
 
 @section Scripts {
-    <script src="~/js/lostPetPageController.js"></script>
-    <script src="~/js/petModalController.js"></script>
-    <script src="~/js/petService.js"></script>
-    <script src="~/js/mapService.js"></script>
-    <script src="~/js/petFormController.js"></script>
-    <script src="~/js/navigationHelper.js"></script>
+    <script src="~/js/services/petService.js" asp-append-version="true"></script>
+    <script src="~/js/services/mapService.js" asp-append-version="true"></script>
+    <script src="~/js/shared/navigationHelper.js" asp-append-version="true"></script>
+    <script src="~/js/components/petForm.js" asp-append-version="true"></script>
+    <script src="~/js/components/petModal.js" asp-append-version="true"></script>
+    <script src="~/js/pages/petsPage.js" asp-append-version="true"></script>
     <script>
-        PetModalController.init({
-            petService: PetService,
-            petFormController: PetFormController,
-            mapService: MapService
+        PetsPage.init({
+            isAuthenticated: @User?.Identity?.IsAuthenticated.ToString().ToLower() ?? "false"
         });
-        
-        PetFormController.init({
-            petService: PetService,
-        });
-
-        LostPetPageController.init({
-            petModalController: PetModalController,
-            navigationHelper: NavigationHelper,
-            isAuthenticated: @User?.Identity?.IsAuthenticated.ToString().ToLower() ?? ""
-        });
- 
     </script>
 }

@@ -1,4 +1,4 @@
-﻿const PetModalController = (() => {
+﻿const PetModal = (() => {
     let services;
     let mode = FORM_MODE.CREATE;
 
@@ -44,9 +44,9 @@
 
         document.getElementById('petPetId').value = '';
 
-        services.petFormController.toggleFormFields(false);
-        services.petFormController.toggleSubmitButton(true, false);
-        services.petFormController.updateImagePreview(null);
+        services.petForm.toggleFormFields(false);
+        services.petForm.toggleSubmitButton(true, false);
+        services.petForm.updateImagePreview(null);
 
         services.mapService.renderSightings([], 'modalPetMap');
 
@@ -55,22 +55,23 @@
         ).show();
     }
 
-    async function openEditModal(petId, isOwner) {
+    async function openEditModal(petId) {
         const data = await services.petService.getById(petId);
         const pet = data.result ?? data;
+        const isOwner = pet.isOwner === true;
 
         mode = isOwner ? FORM_MODE.EDIT : FORM_MODE.VIEW;
 
-        services.petFormController.toggleFormFields(!isOwner);
-        services.petFormController.toggleSubmitButton(isOwner, isOwner);
-        services.petFormController.fillPetForm(pet);
+        services.petForm.toggleFormFields(!isOwner);
+        services.petForm.toggleSubmitButton(isOwner, isOwner);
+        services.petForm.fillPetForm(pet);
 
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('createPetModal')
         ).show();
 
         setTimeout(() => {
-            services.petFormController.updateImagePreview(pet.imageUrl);
+            services.petForm.updateImagePreview(pet.imageUrl);
             initModalMap(pet.latitude, pet.longitude, 10);
         }, 300);
     }

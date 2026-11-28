@@ -2,7 +2,7 @@
 
     const maps = {};
     const layers = {};
-    let sightingMarkers = [];
+    const sightingMarkers = {}; 
 
     function createMap(containerId, lat, lng, zoom, options = {}) {
 
@@ -68,6 +68,12 @@
         return maps[id]?.getBounds();
     }
 
+    function fitBounds(id, points, padding = [0, 0]) {
+        if (maps[id] && points.length) {
+            maps[id].fitBounds(points, { padding });
+        }
+    }
+
     function renderMarkers(id, items, createPopupHtml) {
         const map = maps[id];
         if (!map) return;
@@ -97,8 +103,8 @@
         const map = maps[mapId];
         if (!map) return;
 
-        sightingMarkers.forEach(m => map.removeLayer(m));
-        sightingMarkers = [];
+        (sightingMarkers[mapId] ?? []).forEach(marker => map.removeLayer(marker));
+        sightingMarkers[mapId] = [];
 
         sightings.forEach(s => {
             const marker = L.marker([s.Latitude, s.Longitude], {
@@ -115,7 +121,7 @@
                 </div>
             `);
 
-            sightingMarkers.push(marker);
+            sightingMarkers[mapId].push(marker);
         });
     }
 
@@ -125,6 +131,7 @@
         setView,
         onMoveEnd,
         getBounds,
+        fitBounds,
         renderMarkers,
         renderSightings
     };

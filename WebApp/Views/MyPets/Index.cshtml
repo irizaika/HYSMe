@@ -107,7 +107,7 @@
                                         </a>
 
                                         <button class="btn btn-outline-primary btn-sm"
-                                                onclick="PetModalController.openEditModal(@pet.PetId, true)">
+                                                onclick="PetModal.openEditModal(@pet.PetId)">
                                             Edit
                                         </button>
 
@@ -231,3 +231,28 @@
     </div>
 
 </div>
+
+<partial name="_CreatePetModal" />
+
+<script type="application/json" id="myPetsPageData">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+    {
+        pets = Model.MyPets.Select(pet => new { name = pet.Name, latitude = pet.Latitude, longitude = pet.Longitude }),
+        sightings = Model.MySightings.Select(sighting => new
+        {
+            latitude = sighting.Latitude,
+            longitude = sighting.Longitude,
+            dateSeen = sighting.DateSeen,
+            comment = sighting.Comment
+        })
+    }))
+</script>
+
+@section Scripts {
+    <script src="~/js/services/petService.js" asp-append-version="true"></script>
+    <script src="~/js/services/mapService.js" asp-append-version="true"></script>
+    <script src="~/js/components/petForm.js" asp-append-version="true"></script>
+    <script src="~/js/components/petModal.js" asp-append-version="true"></script>
+    <script src="~/js/pages/myPetsPage.js" asp-append-version="true"></script>
+    <script>MyPetsPage.init();</script>
+}

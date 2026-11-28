@@ -25,14 +25,14 @@
             @if (Model.Pet.IsOwner)
             {
                 <button class="btn btn-outline-primary"
-                        onclick="PetModalController.openEditModal(@Model.Pet.PetId, @(Model.Pet.IsOwner.ToString().ToLower()))">
+                        onclick="PetModal.openEditModal(@Model.Pet.PetId)">
 
                     Edit
                 </button>
             }
 
             <button class="btn btn-success"
-                    onclick="SightingController.openModal(@Model.Pet.PetId, @Model.Pet.Latitude, @Model.Pet.Longitude)">
+                    onclick="SightingModal.openModal(@Model.Pet.PetId, @Model.Pet.Latitude, @Model.Pet.Longitude)">
                 👁️ I have seen this pet
             </button>
         </div>
@@ -108,7 +108,7 @@
                     foreach (var s in Model.Pet.Sightings.OrderByDescending(x => x.DateSeen))
                     {
                         <div class="p-3 border-bottom sighting-item"
-                             onclick="PetDetailsModule.focusSighting(@s.Latitude, @s.Longitude)">
+                             onclick="PetDetailsPage.focusSighting(@s.Latitude, @s.Longitude)">
 
                             <div class="d-flex justify-content-between">
                                 <div class="fw-semibold">
@@ -144,45 +144,15 @@
 <partial name="_CreatePetSightingModal" />
 
 @section Scripts {
-    <script src="~/js/mapService.js"></script>
-    <script src="~/js/petService.js"></script>
-    <script src="~/js/petDetailsModule.js"></script>
-    <script src="~/js/sightingController.js"></script>
-    <script src="~/js/navigationHelper.js"></script>
-    <script src="~/js/petFormController.js"></script>
-    <script src="~/js/petModalController.js"></script>
-
+    <script src="~/js/services/petService.js" asp-append-version="true"></script>
+    <script src="~/js/services/sightingService.js" asp-append-version="true"></script>
+    <script src="~/js/services/mapService.js" asp-append-version="true"></script>
+    <script src="~/js/components/petForm.js" asp-append-version="true"></script>
+    <script src="~/js/components/petModal.js" asp-append-version="true"></script>
+    <script src="~/js/components/sightingModal.js" asp-append-version="true"></script>
+    <script src="~/js/pages/petDetailsPage.js" asp-append-version="true"></script>
     <script>
-        const petModel = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
-
-        SightingController.init({
-            petService: PetService,
-            mapService: MapService,
-            petDetailsModule: PetDetailsModule,
-            petModel: petModel
-        });            
-        
-        PetFormController.init({
-                  petService: PetService,
-              });
-        
-        PetModalController.init({
-                  petService: PetService,
-                    petFormController: PetFormController,
-                    mapService: MapService
-              });
-          
-  
-
-        PetDetailsModule.initModule({
-            mapService: MapService,
-            petService: PetService,
-            petFormController: PetFormController,
-            sightingController: SightingController,
-            navigationHelper: NavigationHelper,
-            isAuthenticated: true
-        });
-
-        PetDetailsModule.init(petModel);
+        const petModel = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Pet));
+        PetDetailsPage.init(petModel);
     </script>
 }

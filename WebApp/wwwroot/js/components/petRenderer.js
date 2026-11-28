@@ -39,12 +39,12 @@
                 ${pet.lastSeenAddress || ''}<br/>
 
                 <button class="btn btn-sm btn-primary"
-                    onclick="PetModalController.openEditModal(${pet.petId}, ${pet.isOwner})">
+                    onclick="PetModal.openEditModal(${pet.petId})">
                     View
                 </button>
 
                 <button class="btn btn-sm btn-success"
-                     onclick="SightingController.openModal(${pet.petId}, ${pet.latitude}, ${pet.longitude})">
+                     onclick="SightingModal.openModal(${pet.petId}, ${pet.latitude}, ${pet.longitude})">
                     👁️ Seen
                 </button>
             </div>

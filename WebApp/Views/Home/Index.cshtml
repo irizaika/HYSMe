@@ -11,7 +11,7 @@
 
         <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-danger"
-                    onclick="PetHomePageController.handleReportClick()">
+                    onclick="HomePage.handleReportClick()">
                 + Report Lost
             </button>
         </div>
@@ -105,48 +105,18 @@
 <partial name="_CreatePetSightingModal" />
 
 @section Scripts {
-    <script src="~/js/petHomePageController.js"></script>
-    <script src="~/js/petModalController.js"></script>
-    <script src="~/js/petService.js"></script>
-    <script src="~/js/mapService.js"></script>
-    <script src="~/js/petFormController.js"></script>
-    <script src="~/js/petRenderer.js"></script>
-    <script src="~/js/sightingController.js"></script>
-    <script src="~/js/navigationHelper.js"></script>
+    <script src="~/js/services/petService.js" asp-append-version="true"></script>
+    <script src="~/js/services/sightingService.js" asp-append-version="true"></script>
+    <script src="~/js/services/mapService.js" asp-append-version="true"></script>
+    <script src="~/js/shared/navigationHelper.js" asp-append-version="true"></script>
+    <script src="~/js/components/petRenderer.js" asp-append-version="true"></script>
+    <script src="~/js/components/petForm.js" asp-append-version="true"></script>
+    <script src="~/js/components/petModal.js" asp-append-version="true"></script>
+    <script src="~/js/components/sightingModal.js" asp-append-version="true"></script>
+    <script src="~/js/pages/homePage.js" asp-append-version="true"></script>
     <script>
-
-        PetHomePageController.init({
-            petService: PetService,
-            petModalController: PetModalController,
-            mapService: MapService,
-            sightingController: SightingController,
-            petFormController: PetFormController,
-            petRenderer: PetRenderer,
-            navigationHelper: NavigationHelper,
-            isAuthenticated: @User.Identity.IsAuthenticated.ToString().ToLower()
+        HomePage.init({
+            isAuthenticated: @((User?.Identity?.IsAuthenticated ?? false).ToString().ToLowerInvariant())
         });
-        
-        PetModalController.init({
-              petFormController: PetFormController,
-              petService: PetService,
-              mapService: MapService
-          });
-
-        PetRenderer.init({
-            mapService: MapService
-        });
-        
-        PetFormController.init({
-            petService: PetService,
-        });
-  
-        SightingController.init({
-            petService: PetService,
-            mapService: MapService
-        });
-
-        PetHomePageController.initHomePage();
     </script>
-
-
 }

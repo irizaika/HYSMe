@@ -18,13 +18,6 @@ const PetService = {
         });
     },
 
-    createSighting: async (formData) => {
-        return fetch('/Sightings/CreateSighting', {
-            method: 'POST',
-            body: formData
-        });
-    },
-
     getFiltered: async (search, page) => {
         const url = `/Pets/Search?search=${encodeURIComponent(search)}&page=${page}`
         const response = await fetch(url);

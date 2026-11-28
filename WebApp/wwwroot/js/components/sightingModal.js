@@ -1,4 +1,4 @@
-﻿const SightingController = (() => {
+﻿const SightingModal = (() => {
     let services;
 
     function init(deps) {
@@ -6,8 +6,8 @@
         enableValidationAutoClear('createSightingForm');
     }
 
-    function openModal(id, latitude, longitude) {
-        document.getElementById('sightingPetId').value = id;
+    function openModal(petId, latitude, longitude) {
+        document.getElementById('sightingPetId').value = petId;
 
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('createPetSightingModal')
@@ -27,7 +27,7 @@
 
     async function submitSighting() {
         const formData = new FormData(document.getElementById('createSightingForm'));
-        const response = await services.petService.createSighting(formData);
+        const response = await services.sightingService.create(formData);
 
         if (response.ok) {
             //alert('Sighting reported!');
@@ -38,7 +38,7 @@
                 .getInstance(document.getElementById('createPetSightingModal'))
                 .hide();
 
-            services.PetDetailsModule.init(services.petModel); // reload data only
+            await services.onSaved?.();
         }
         else {
             const errors = await response.json();

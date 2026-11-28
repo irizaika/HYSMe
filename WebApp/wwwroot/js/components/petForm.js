@@ -1,4 +1,4 @@
-﻿const PetFormController = (() => {
+﻿const PetForm = (() => {
     let services;
     let mode = FORM_MODE.CREATE;
 
@@ -72,7 +72,7 @@
                 .getInstance(document.getElementById('createPetModal'))
                 .hide();
 
-            services.petHomePageController.initHomePage(); // reload data only
+            await services.onSaved?.();
 
         }
         else {
