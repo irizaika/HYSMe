@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Contracts.Models;
+using Microsoft.AspNetCore.Mvc;
+using WebApp.Models;
 using WebApp.Services;
 using WebApp.Services.Interfaces;
 
@@ -23,7 +25,13 @@ namespace WebApp.Controllers
 
             ViewBag.ReturnUrl = returnUrl;
 
-            var model = MapperHelper.MapToEntity(response.Data);
+            var petViewModel = MapperHelper.MapToEntity(response.Data);
+
+            var model = new PetDetailsViewModel()
+            {
+                Pet = petViewModel,
+                IsAuthenticated = User.Identity?.IsAuthenticated ?? false,
+            };
 
             return View(model);
         }

@@ -3,7 +3,7 @@
     ViewData["Title"] = "Pet Details";
 
 }
-@model PetViewModel
+@model PetDetailsViewModel
 
 
 <div class="container-fluid px-3 px-lg-4">
@@ -11,9 +11,9 @@
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
         <div>
-            <h4 class="mb-0 fw-semibold">@Model.Name</h4>
+            <h4 class="mb-0 fw-semibold">@Model.Pet.Name</h4>
             <div class="text-muted small">
-                @Model.Type • @Model.Breed • @Model.Color
+                @Model.Pet.Type • @Model.Pet.Breed • @Model.Pet.Color
             </div>
         </div>
 
@@ -22,17 +22,17 @@
                    href="@(ViewBag.ReturnUrl ?? Url.Action("Index", "Pets"))">
                 ← Back
             </a>
-            @if (Model.IsOwner)
+            @if (Model.Pet.IsOwner)
             {
                 <button class="btn btn-outline-primary"
-                    onclick="PetModalController.openEditModal(@Model.PetId, @(Model.IsOwner.ToString().ToLower()))">
+                        onclick="PetModalController.openEditModal(@Model.Pet.PetId, @(Model.Pet.IsOwner.ToString().ToLower()))">
 
                     Edit
                 </button>
             }
 
             <button class="btn btn-success"
-                    onclick="SightingController.openModal(@Model.PetId, @Model.Latitude, @Model.Longitude)">
+                    onclick="SightingController.openModal(@Model.Pet.PetId, @Model.Pet.Latitude, @Model.Pet.Longitude)">
                 👁️ I have seen this pet
             </button>
         </div>
@@ -54,26 +54,26 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body">
 
-                    <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)"
+                    <img src="@(string.IsNullOrEmpty(Model.Pet.ImageUrl) ? "/images/no-image.png" : Model.Pet.ImageUrl)"
                          class="mb-3 rounded"
                          style="max-height:220px; max-width:100%; object-fit:cover;" />
 
                     <div class="mb-2">
                         <strong>Status:</strong>
                         <span class="badge bg-warning text-dark">
-                            @(@Model.Status == PetStatus.Deceased ? "In loving memory" : @Model.Status)
+                            @(@Model.Pet.Status == PetStatus.Deceased ? "In loving memory" : @Model.Pet.Status)
                         </span>
                     </div>
 
                     <div class="mb-2">
                         <strong>Last seen:</strong><br />
-                        <span class="text-muted">@Model.LastSeenAddress</span>
+                        <span class="text-muted">@Model.Pet.LastSeenAddress</span>
                     </div>
 
                     <div class="mb-2">
                         <strong>Date lost:</strong><br />
                         <span class="text-muted">
-                            @Model.DateLost?.ToString("yyyy-MM-dd")
+                            @Model.Pet.DateLost?.ToString("yyyy-MM-dd")
                         </span>
                     </div>
 
@@ -82,7 +82,7 @@
                     <div>
                         <strong>Description</strong>
                         <div class="text-muted small">
-                            @Model.Description
+                            @Model.Pet.Description
                         </div>
                     </div>
 
@@ -103,9 +103,9 @@
 
             <div id="sightingsList" class="mt-2">
 
-                @if (Model.Sightings != null && Model.Sightings.Any())
+                @if (Model.Pet.Sightings != null && Model.Pet.Sightings.Any())
                 {
-                    foreach (var s in Model.Sightings.OrderByDescending(x => x.DateSeen))
+                    foreach (var s in Model.Pet.Sightings.OrderByDescending(x => x.DateSeen))
                     {
                         <div class="p-3 border-bottom sighting-item"
                              onclick="PetDetailsModule.focusSighting(@s.Latitude, @s.Longitude)">
