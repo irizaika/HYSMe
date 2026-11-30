@@ -23,7 +23,7 @@ namespace WebApp.Controllers
             if (response?.IsSuccess != true || response.Data == null)
                 return NotFound();
 
-            ViewBag.ReturnUrl = returnUrl;
+            ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Action("Index", "Pets"); ;
 
             var petViewModel = MapperHelper.MapToEntity(response.Data);
 

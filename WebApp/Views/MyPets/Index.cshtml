@@ -65,9 +65,7 @@
 
                                 <!-- IMAGE -->
                                 <div class="col-auto">
-                                    <img src="@(string.IsNullOrEmpty(pet.ImageUrl)
-                                                                                                                     ? "/images/no-image.png"
-                                                                                                                     : pet.ImageUrl)"
+                                    <img src="@(string.IsNullOrEmpty(pet.ImageUrl) ? "/images/no-image.png" : pet.ImageUrl)"
                                          class="rounded"
                                          style="width:90px;height:90px;object-fit:cover;" />
                                 </div>
@@ -102,9 +100,11 @@
                                         <a class="btn btn-outline-secondary btn-sm"
                                            asp-controller="PetDetails"
                                            asp-action="Index"
-                                               asp-route-id="@pet.PetId">
+                                           asp-route-id="@pet.PetId"
+                                           asp-route-returnUrl="@Url.Action("Index", "MyPets")">
                                             View
                                         </a>
+
 
                                         <button class="btn btn-outline-primary btn-sm"
                                                 onclick="PetModal.openEditModal(@pet.PetId)">
@@ -182,7 +182,7 @@
                                 <a class="btn btn-outline-secondary btn-sm"
                                    asp-controller="PetDetails"
                                    asp-action="Index"
-                                       asp-route-id="@sighting.PetId">
+                                   asp-route-id="@sighting.PetId">
                                     View Pet
                                 </a>
 
@@ -237,14 +237,14 @@
 <script type="application/json" id="myPetsPageData">
     @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
     {
-        pets = Model.MyPets.Select(pet => new { name = pet.Name, latitude = pet.Latitude, longitude = pet.Longitude }),
-        sightings = Model.MySightings.Select(sighting => new
-        {
-            latitude = sighting.Latitude,
-            longitude = sighting.Longitude,
-            dateSeen = sighting.DateSeen,
-            comment = sighting.Comment
-        })
+            pets = Model.MyPets.Select(pet => new { name = pet.Name, latitude = pet.Latitude, longitude = pet.Longitude }),
+            sightings = Model.MySightings.Select(sighting => new
+            {
+                    latitude = sighting.Latitude,
+                    longitude = sighting.Longitude,
+                    dateSeen = sighting.DateSeen,
+                    comment = sighting.Comment
+            })
     }))
 </script>
 
