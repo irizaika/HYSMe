@@ -3,9 +3,13 @@ using AuthApi.Models;
 using AuthApi.Services;
 using AuthApi.Services.Interfaces;
 using Contracts.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +22,31 @@ builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSett
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+
+var jwtOptions = builder.Configuration
+    .GetSection("ApiSettings:JwtOptions")
+    .Get<JwtOptions>()!;
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret));
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = signingKey,
+        ValidateIssuer = true,
+        ValidIssuer = jwtOptions.Issuer,
+        ValidateAudience = true,
+        ValidAudience = jwtOptions.Audience,
+        ValidateLifetime = true,
+        RoleClaimType = ClaimTypes.Role
+    };
+});
 
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -85,22 +114,25 @@ app.UseAuthorization();
 app.MapControllers();
 
 
-
 if (!app.Environment.IsEnvironment("Testing"))
 {
     ApplyMigrations(app);
+
+    await using var scope = app.Services.CreateAsyncScope();
+    await RoleSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.Run();
 
+
 static void ApplyMigrations(IApplicationBuilder app)
 {
 
-        using var scope = app.ApplicationServices.CreateScope();
-        var _db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (_db.Database.GetPendingMigrations().Any())
-        {
-            _db.Database.Migrate();
-        }
+    using var scope = app.ApplicationServices.CreateScope();
+    var _db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (_db.Database.GetPendingMigrations().Any())
+    {
+        _db.Database.Migrate();
+    }
 
 }

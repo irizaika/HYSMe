@@ -1,5 +1,4 @@
-﻿using Contracts.Enums;
-using Contracts.Models;
+﻿using Contracts.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -76,102 +75,70 @@ namespace WebApp.Controllers
         }
 
         [HttpPost]
+        [HttpPost]
         public async Task<IActionResult> Register(RegistrationViewModel obj)
         {
+            if (!ModelState.IsValid)
+                return View(obj);
+
             var register = MapperHelper.MapToDto(obj);
 
-            ApiResponse<object>? result = await _authService.RegisterAsync(register);
-            ApiResponse<RegistrationResponseDto>? assignRole;
+            var result = await _authService.RegisterAsync(register);
 
-            if (result != null && result.IsSuccess)
+            // Registration failed
+            if (result == null || !result.IsSuccess)
             {
-                if (string.IsNullOrEmpty(obj.Role))
-                {
-                    obj.Role = Role.RoleUser;
-                }
-                assignRole = await _authService.AssignRoleAsync(register);
-                //if (assignRole != null && assignRole.IsSuccess)
-                //{
-                //    TempData["success"] = "Registration successful";
-                //    return RedirectToAction(nameof(Login));
-                //}
-                if (assignRole != null && assignRole.IsSuccess)
-                {
-                    // auto login
-                    var loginResponse = await _authService.LoginAsync(new LoginRequestDto
-                    {
-                        UserName = register.Email,
-                        Password = register.Password
-                    });
-                    
-                    if (loginResponse != null && loginResponse.IsSuccess && loginResponse.Data != null)
-                    { 
-                        await SignInUser(loginResponse.Data);
-                        _tokenProvider.SetToken(loginResponse.Data.Token);
-
-                        TempData["success"] = "Welcome!";
-                        return RedirectToAction("Index", "Home");
-                    }
-                }
-
-            }
-            else
-            {
-                //if (result != null && result.Errors != null && result.Errors.Any())
-                //{
-                //    var groupedErrors = result.Errors
-                //        .GroupBy(e => e.Field ?? string.Empty);
-
-                //    foreach (var group in groupedErrors)
-                //    {
-                //        var combinedMessage = string.Join("\n", 
-                //            group.Select(e => e.Message ?? "Registration failed"));
-
-                //        ModelState.AddModelError(group.Key, combinedMessage);
-                //    }
-                //}
-                //else
-                //{
-                //    ModelState.AddModelError(string.Empty, "Registration failed");
-                //}
-
                 if (result?.Errors != null && result.Errors.Count > 0)
                 {
                     foreach (var error in result.Errors)
                     {
-                        //ModelState.AddModelError(error.Field ?? "", error.Message ?? "Registration failed");
-                        var groupedErrors = result.Errors
-                            .GroupBy(e => e.Field ?? string.Empty);
-
-                        foreach (var group in groupedErrors)
-                        {
-                            var combinedMessage = string.Join("\n",
-                                group.Select(e => e.Message ?? "Registration failed"));
-
-                            ModelState.AddModelError(group.Key, combinedMessage);
-                        }
+                        ModelState.AddModelError(
+                            error.Field ?? string.Empty,
+                            error.Message ?? "Registration failed");
                     }
                 }
                 else
                 {
-                    ModelState.AddModelError("", result?.Message ?? "Registration failed");
+                    ModelState.AddModelError(
+                        string.Empty,
+                        result?.Message ?? "Registration failed");
                 }
 
-                TempData["error"] = result != null && result.Message != null && result.Message.Length > 0? result.Message : "Registration failed";
-
-
-                // ModelState.AddModelError(error?.Field ?? "Password", error?.Message ?? "Registration failed");
-                //  TempData["error"] = result!=null ? result.Message : "Registration failed";
+                TempData["error"] = result?.Message ?? "Registration failed";
+                return View(obj);
             }
-            //var roleList = new List<SelectListItem>()
-            //{
-            //    new() {Text=Role.RoleUser, Value = Role.RoleUser},
-            //    new() {Text=Role.RoleAdmin, Value = Role.RoleAdmin}
-            //};
 
-            //ViewBag.RoleList = roleList;
+            // Registration succeeded. Log the user in.
+            var loginResponse = await _authService.LoginAsync(new LoginRequestDto
+            {
+                UserName = register.Email,
+                Password = register.Password
+            });
+
+            if (loginResponse != null &&
+                loginResponse.IsSuccess &&
+                loginResponse.Data != null)
+            {
+                await SignInUser(loginResponse.Data);
+                _tokenProvider.SetToken(loginResponse.Data.Token);
+
+                TempData["success"] = "Welcome!";
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Registration worked, but automatic login failed.
+            ModelState.AddModelError(
+                string.Empty,
+                loginResponse?.Message ?? "Registration succeeded, but automatic login failed. Please log in.");
 
             return View(obj);
+        }
+
+
+        public async Task<IActionResult> AssignRole([FromBody] AssignRoleDto model)
+        {
+            //todo
+            return View();
         }
 
 
@@ -195,7 +162,7 @@ namespace WebApp.Controllers
             var subClaim = jwt.Claims.FirstOrDefault(u => u.Type == JwtRegisteredClaimNames.Sub);
             var nameClaim = jwt.Claims.FirstOrDefault(u => u.Type == JwtRegisteredClaimNames.Name);
             var idClaim = jwt.Claims.FirstOrDefault(u => u.Type == ClaimTypes.NameIdentifier);
-            var roleClaim = jwt.Claims.FirstOrDefault(u => u.Type == "role");
+            var roleClaims = jwt.Claims.Where(c => c.Type == "role" || c.Type == ClaimTypes.Role);
 
             if (emailClaim != null)
             {
@@ -210,13 +177,16 @@ namespace WebApp.Controllers
             {
                 identity.AddClaim(new Claim(JwtRegisteredClaimNames.Name, nameClaim.Value));
             }
-            if (roleClaim != null)
-            {
-                identity.AddClaim(new Claim(ClaimTypes.Role, roleClaim.Value));
-            }
             if (idClaim != null)
             {
                 identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, idClaim.Value));
+            }
+            if (roleClaims.Any())
+            {
+                foreach (var role in roleClaims)
+                {
+                    identity.AddClaim(new Claim(ClaimTypes.Role, role.Value));
+                }
             }
 
             var principal = new ClaimsPrincipal(identity);

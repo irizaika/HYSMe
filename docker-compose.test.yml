@@ -44,6 +44,7 @@ services:
       dockerfile: WebApiPlayWrightTests/Dockerfile
     environment:
       BASE_URL: "http://webapp:8080"
+      AUTH_API: "http://authapi:8080"
       PETS_API: "http://petsapi:8080"
       Playwright__Headless: "true" #must be true for docker
       Playwright__SlowMo: "0"

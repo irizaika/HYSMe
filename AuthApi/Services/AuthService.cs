@@ -3,6 +3,7 @@ using AuthApi.Models;
 using AuthApi.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Contracts.Models;
+using Contracts.Enums;
 
 namespace AuthApi.Services
 {
@@ -46,10 +47,9 @@ namespace AuthApi.Services
                 return false;
             }
 
-            if (!await _roleManager.RoleExistsAsync(roleName))
+            if (await _userManager.IsInRoleAsync(user, roleName))
             {
-                await _roleManager.CreateAsync(
-                    new IdentityRole(roleName));
+                return true;
             }
 
             var result = await _userManager.AddToRoleAsync(user, roleName);
@@ -129,8 +129,21 @@ namespace AuthApi.Services
             try
             {
                 var result = await _userManager.CreateAsync(user, registrationRequestDto.Password);
+
                 if (result.Succeeded)
                 {
+                    var roleResult = await _userManager.AddToRoleAsync(user, Role.RoleUser);
+
+                    if (!roleResult.Succeeded)
+                    {
+                        // Ideally handle this transactionally
+                        return roleResult.Errors.Select(e => new Error
+                        {
+                            Message = e.Description,
+                            Field = "Role"
+                        }).ToList();
+                    }
+     
                    // var userToReturn = _db.ApplicationUsers.First(u => u.UserName == registrationRequestDto.Email);
 
                     UserDto userDto = new()

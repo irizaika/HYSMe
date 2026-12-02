@@ -35,6 +35,9 @@ Secrets
 
 Tests
 - Run tests with: `dotnet test` from the solution root or run individual test projects.
+- Playwright auth-flow tests use a unique `pw-` email address and call `POST /test/reset-playwright-user?email=...` before and after the test. This endpoint exists only in Development/Testing and deletes only the specified `pw-` user; it does not clear unrelated accounts or other database tables.
+- To run the Playwright stack, use `docker compose -f docker-compose.test.yml up --build --abort-on-container-exit playwright`.
+- Test databases are persisted in `db/auth.db` and `db/pet.db` through a bind mount. The auth-flow test's scoped cleanup removes its `pw-` users. For a full reset, stop the stack before removing the disposable test database files; the Testing environment skips automatic migrations, so recreate/apply the schema before starting the stack again. Never remove a development or production database to clean test data.
 
 Docker
 - Each project provides a Dockerfile. Example build and run for PetsApi:

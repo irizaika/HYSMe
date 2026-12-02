@@ -1,5 +1,6 @@
 ﻿using AuthApi.Services.Interfaces;
 using Contracts.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuthApi.Controllers
@@ -55,8 +56,8 @@ namespace AuthApi.Controllers
 
             return Ok(user);
         }
-
         [HttpPost("assign-role")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> AssignRole([FromBody] AssignRoleDto model)
         {
             if (string.IsNullOrWhiteSpace(model.Email) || string.IsNullOrWhiteSpace(model.Role))

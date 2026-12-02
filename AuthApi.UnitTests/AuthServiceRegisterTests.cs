@@ -1,165 +1,247 @@
-﻿using AuthApi.Data;
+﻿
+using AuthApi.Data;
 using AuthApi.Models;
 using AuthApi.Services;
 using AuthApi.Services.Interfaces;
+using Contracts.Enums;
 using Contracts.Models;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Moq;
+using AuthApi.UnitTests.Helpers;
 
-namespace AuthApi.UnitTests
+namespace AuthApi.UnitTests;
+
+public class AuthServiceRegisterTests
 {
-    public class AuthServiceRegisterTests
+    private readonly AppDbContext _dbContext;
+    private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
+    private readonly Mock<RoleManager<IdentityRole>> _roleManagerMock;
+    private readonly Mock<IJwtTokenGenerator> _jwtMock;
+
+    private readonly AuthService _service;
+
+    public AuthServiceRegisterTests()
     {
-        private readonly AppDbContext _dbContext;
-        private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
-        private readonly Mock<RoleManager<IdentityRole>> _roleManagerMock;
-        private readonly Mock<IJwtTokenGenerator> _jwtMock;
+        _dbContext = RegisterUnitTestHelpers.GetDbContext();
 
-        private readonly AuthService serviceUnderTest;
+        _userManagerMock = RegisterUnitTestHelpers.MockUserManager();
+        _roleManagerMock = RegisterUnitTestHelpers.MockRoleManager();
 
-        public AuthServiceRegisterTests()
+        _jwtMock = new Mock<IJwtTokenGenerator>();
+
+        _service = new AuthService(
+            _dbContext,
+            _jwtMock.Object,
+            _userManagerMock.Object,
+            _roleManagerMock.Object);
+    }
+
+    // SUCCESS: User is created and assigned USER role
+    [Fact]
+    public async Task Register_ShouldSucceed_WhenUserIsValid()
+    {
+        var request = new RegistrationRequestDto
         {
-            _dbContext = GetDbContext();
+            Email = "new@test.com",
+            Password = "Password123!",
+            Name = "Test",
+            PhoneNumber = "123456"
+        };
 
-            _userManagerMock = MockUserManager();
-            _roleManagerMock = MockRoleManager();
-            _jwtMock = new Mock<IJwtTokenGenerator>();
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(request.Email))
+            .ReturnsAsync((ApplicationUser?)null);
 
-            serviceUnderTest = new AuthService(
-                _dbContext,
-                _jwtMock.Object,
-                _userManagerMock.Object,
-                _roleManagerMock.Object
-            );
-        }
+        _userManagerMock
+            .Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                request.Password))
+            .ReturnsAsync(IdentityResult.Success);
 
-        // SUCCESS
-        [Fact]
-        public async Task Register_ShouldSucceed_WhenUserIsValid()
+        _userManagerMock
+            .Setup(x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                Role.RoleUser))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var result = await _service.Register(request);
+
+        Assert.Null(result);
+
+        _userManagerMock.Verify(x =>
+            x.CreateAsync(
+                It.Is<ApplicationUser>(u =>
+                    u.Email == request.Email &&
+                    u.UserName == request.Email &&
+                    u.Name == request.Name),
+                request.Password),
+            Times.Once);
+
+        _userManagerMock.Verify(x =>
+            x.AddToRoleAsync(
+                It.Is<ApplicationUser>(u => u.Email == request.Email),
+                Role.RoleUser),
+            Times.Once);
+    }
+
+    // EMAIL EXISTS: User should not be created
+    [Fact]
+    public async Task Register_ShouldFail_WhenEmailAlreadyExists()
+    {
+        var existingUser = new ApplicationUser
         {
-            var request = new RegistrationRequestDto
-            { 
-                Email = "new@test.com",
-                Password = "Password123!",
-                Name = "Test",
-                PhoneNumber = "123456"
-            };
+            UserName = "test@test.com",
+            Email = "test@test.com"
+        };
 
-            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), request.Password))
-                .ReturnsAsync(IdentityResult.Success);
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(existingUser.Email!))
+            .ReturnsAsync(existingUser);
 
-            var result = await serviceUnderTest.Register(request);
-
-            Assert.True(result == null || result.Count == 0);
-
-            _userManagerMock.Verify(x =>
-                x.CreateAsync(It.Is<ApplicationUser>(u => u.Email == request.Email), request.Password),
-                Times.Once);
-        }
-
-        // EMAIL EXISTS
-        [Fact]
-        public async Task Register_ShouldFail_WhenEmailAlreadyExists()
+        var request = new RegistrationRequestDto
         {
-            var existingUser = new ApplicationUser
+            Email = "test@test.com",
+            Password = "Password123!"
+        };
+
+        var result = await _service.Register(request);
+
+        Assert.NotNull(result);
+        Assert.Contains(result, e => e.Field == "Email");
+
+        _userManagerMock.Verify(x =>
+            x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+
+        _userManagerMock.Verify(x =>
+            x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    // IDENTITY FAILURE: User creation fails
+    [Fact]
+    public async Task Register_ShouldReturnErrors_WhenIdentityFails()
+    {
+        var request = new RegistrationRequestDto
+        {
+            Email = "new@test.com",
+            Password = "weak"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(request.Email))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        var identityErrors = new List<IdentityError>
+        {
+            new()
             {
-                UserName = "test@test.com",
-                Email = "test@test.com"
-            };
+                Code = "PasswordTooShort",
+                Description = "Password too short"
+            }
+        };
 
-            _userManagerMock
-                .Setup(x => x.FindByEmailAsync("test@test.com"))
-                .ReturnsAsync(existingUser);
+        _userManagerMock
+            .Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                request.Password))
+            .ReturnsAsync(IdentityResult.Failed(identityErrors.ToArray()));
 
-            var request = new RegistrationRequestDto
+        var result = await _service.Register(request);
+
+        Assert.NotNull(result);
+        Assert.Contains(result, e => e.Field == "Password");
+
+        _userManagerMock.Verify(x =>
+            x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    // ROLE ASSIGNMENT FAILURE: User is created, but role assignment fails
+    [Fact]
+    public async Task Register_ShouldReturnErrors_WhenRoleAssignmentFails()
+    {
+        var request = new RegistrationRequestDto
+        {
+            Email = "new@test.com",
+            Password = "Password123!",
+            Name = "Test"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(request.Email))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        _userManagerMock
+            .Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                request.Password))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var roleErrors = new[]
+        {
+            new IdentityError
             {
-                Email = "test@test.com",
-                Password = "Password123!"
-            };
+                Code = "RoleNotFound",
+                Description = "Role does not exist"
+            }
+        };
 
-            var result = await serviceUnderTest.Register(request);
+        _userManagerMock
+            .Setup(x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                Role.RoleUser))
+            .ReturnsAsync(IdentityResult.Failed(roleErrors));
 
-            Assert.NotNull(result);
-            Assert.Contains(result, e => e.Field == "Email");
+        var result = await _service.Register(request);
 
-            _userManagerMock.Verify(x =>
-                    x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()),
-                    Times.Never);
-        }
+        Assert.NotNull(result);
+        Assert.Contains(result, e =>
+            e.Field == "Role" &&
+            e.Message == "Role does not exist");
 
-        // IDENTITY FAILURE (e.g. weak password)
-        [Fact]
-        public async Task Register_ShouldReturnErrors_WhenIdentityFails()
+        _userManagerMock.Verify(x =>
+            x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                request.Password),
+            Times.Once);
+
+        _userManagerMock.Verify(x =>
+            x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                Role.RoleUser),
+            Times.Once);
+    }
+
+    // EXCEPTION: User creation throws an exception
+    [Fact]
+    public async Task Register_ShouldReturnGenericError_WhenExceptionOccurs()
+    {
+        var request = new RegistrationRequestDto
         {
-            var request = new RegistrationRequestDto
-            {
-                Email = "new@test.com",
-                Password = "weak"
-            };
+            Email = "new@test.com",
+            Password = "Password123!"
+        };
 
-            var identityErrors = new List<IdentityError>
-            {
-                new() { Code = "PasswordTooShort", Description = "Password too short" }
-            };
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(request.Email))
+            .ReturnsAsync((ApplicationUser?)null);
 
-            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), request.Password))
-                .ReturnsAsync(IdentityResult.Failed([.. identityErrors]));
+        _userManagerMock
+            .Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                request.Password))
+            .ThrowsAsync(new Exception("DB failure"));
 
-            var result = await serviceUnderTest.Register(request);
+        var result = await _service.Register(request);
 
-            Assert.NotNull(result);
-            Assert.Contains(result, e => e.Field == "Password");
-        }
-
-        // EXCEPTION HANDLING
-        [Fact]
-        public async Task Register_ShouldReturnGenericError_WhenExceptionOccurs()
-        {
-            var request = new RegistrationRequestDto
-            {
-                Email = "new@test.com",
-                Password = "Password123!"
-            };
-
-            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), request.Password))
-                .ThrowsAsync(new Exception("DB failure"));
-
-            var result = await serviceUnderTest.Register(request);
-
-            Assert.NotNull(result);
-            Assert.Contains(result, e => e.Message == "Error Encountered");
-        }
-
-        // ---------------- HELPERS ----------------
-
-        private static AppDbContext GetDbContext()
-        {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
-                .Options;
-
-            return new AppDbContext(options);
-        }
-
-        private static Mock<UserManager<ApplicationUser>> MockUserManager()
-        {
-            var store = new Mock<IUserStore<ApplicationUser>>();
-
-            return new Mock<UserManager<ApplicationUser>>(
-                store.Object,
-                null, null, null, null, null, null, null, null
-            );
-        }
-
-        private static Mock<RoleManager<IdentityRole>> MockRoleManager()
-        {
-            var store = new Mock<IRoleStore<IdentityRole>>();
-
-            return new Mock<RoleManager<IdentityRole>>(
-                store.Object,
-                null, null, null, null
-            );
-        }
+        Assert.NotNull(result);
+        Assert.Contains(result, e => e.Message == "Error Encountered");
     }
 }

@@ -1,10 +1,12 @@
 ﻿using AuthApi.Data;
+using AuthApi.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace AuthApi.IntegrationTests
 {
@@ -33,6 +35,19 @@ namespace AuthApi.IntegrationTests
                     options.UseInMemoryDatabase(DbName);
                 });
             });
+        }
+
+        protected override IHost CreateHost(IHostBuilder builder)
+        {
+            var host = base.CreateHost(builder);
+
+            using var scope = host.Services.CreateScope();
+
+            RoleSeeder.SeedAsync(scope.ServiceProvider)
+                .GetAwaiter()
+                .GetResult();
+
+            return host;
         }
     }
 }
