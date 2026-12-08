@@ -31,12 +31,24 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApiPlayWrightTests", "We
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{7A2045F9-16EA-4AF3-9D11-5431188FF538}"
 	ProjectSection(SolutionItems) = preProject
+		scripts\BackupDBsScript.bat = scripts\BackupDBsScript.bat
 		docker-compose.test.yml = docker-compose.test.yml
+		scripts\RestoreDBsScript.bat = scripts\RestoreDBsScript.bat
 		runtestdotnet.ps1 = runtestdotnet.ps1
 		runteste2e.ps1 = runteste2e.ps1
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingApi", "MessagingApi\MessagingApi.csproj", "{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "JMETER", "JMETER", "{A9CE64C7-04C3-4BCC-9885-B5D11B0C9FC2}"
+	ProjectSection(SolutionItems) = preProject
+		Tests\JMeter\PetAndSightingUserJourney.jmx = Tests\JMeter\PetAndSightingUserJourney.jmx
+		Tests\JMeter\Readme.txt = Tests\JMeter\Readme.txt
+		Tests\JMeter\Register100Users.jmx = Tests\JMeter\Register100Users.jmx
+		Tests\JMeter\Register500Users.jmx = Tests\JMeter\Register500Users.jmx
+		Tests\JMeter\test_users_100.csv = Tests\JMeter\test_users_100.csv
+		Tests\JMeter\test_users_500.csv = Tests\JMeter\test_users_500.csv
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -90,6 +102,7 @@ Global
 		{A6289E92-BFCC-4F6B-B377-D5D1B87314EC} = {36A1EE40-2189-4B7F-809D-A63B51E1B03A}
 		{5A1CE7B7-80DF-468E-BA76-5E4C8CD4F737} = {36A1EE40-2189-4B7F-809D-A63B51E1B03A}
 		{7A2045F9-16EA-4AF3-9D11-5431188FF538} = {969C3545-D3AD-461D-8771-CE94A964F039}
+		{A9CE64C7-04C3-4BCC-9885-B5D11B0C9FC2} = {36A1EE40-2189-4B7F-809D-A63B51E1B03A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {64936EF2-47B9-411D-ACD7-44651B86931E}

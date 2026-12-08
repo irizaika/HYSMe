@@ -119,7 +119,7 @@ if (!app.Environment.IsEnvironment("Testing"))
     ApplyMigrations(app);
 
     await using var scope = app.Services.CreateAsyncScope();
-    await RoleSeeder.SeedAsync(scope.ServiceProvider);
+    await InitialDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.Run();
