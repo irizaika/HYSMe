@@ -46,6 +46,7 @@ namespace AuthApi.Controllers
         }
 
         [HttpGet("users/{userId}")]
+        [Authorize]
         public async Task<IActionResult> GetUserById(string userId)
         {
             var user = await _authService.GetUserById(userId);

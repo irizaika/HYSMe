@@ -1,6 +1,5 @@
 
 @echo off
-pause
 
 echo =================================
 echo Restoring AuthApi and PetApi DBs

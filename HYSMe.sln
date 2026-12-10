@@ -42,10 +42,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingApi", "MessagingAp
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "JMETER", "JMETER", "{A9CE64C7-04C3-4BCC-9885-B5D11B0C9FC2}"
 	ProjectSection(SolutionItems) = preProject
-		Tests\JMeter\PetAndSightingUserJourney.jmx = Tests\JMeter\PetAndSightingUserJourney.jmx
+		Tests\JMeter\01_RegisterUsers.jmx = Tests\JMeter\01_RegisterUsers.jmx
+		Tests\JMeter\02_SmokeTest.jmx = Tests\JMeter\02_SmokeTest.jmx
+		Tests\JMeter\03_PetsApiFunctionalTest.jmx = Tests\JMeter\03_PetsApiFunctionalTest.jmx
+		Tests\JMeter\04_LoadTest.jmx = Tests\JMeter\04_LoadTest.jmx
+		Tests\JMeter\05_StressTest.jmx = Tests\JMeter\05_StressTest.jmx
+		Tests\JMeter\06_SpikeTest.jmx = Tests\JMeter\06_SpikeTest.jmx
+		Tests\JMeter\07_EnduranceTest.jmx = Tests\JMeter\07_EnduranceTest.jmx
+		Tests\JMeter\08_NegativeTest.jmx = Tests\JMeter\08_NegativeTest.jmx
+		Tests\JMeter\09_PetAndSightingFunctionalTest.jmx = Tests\JMeter\09_PetAndSightingFunctionalTest.jmx
 		Tests\JMeter\Readme.txt = Tests\JMeter\Readme.txt
-		Tests\JMeter\Register100Users.jmx = Tests\JMeter\Register100Users.jmx
-		Tests\JMeter\Register500Users.jmx = Tests\JMeter\Register500Users.jmx
 		Tests\JMeter\test_users_100.csv = Tests\JMeter\test_users_100.csv
 		Tests\JMeter\test_users_500.csv = Tests\JMeter\test_users_500.csv
 	EndProjectSection
