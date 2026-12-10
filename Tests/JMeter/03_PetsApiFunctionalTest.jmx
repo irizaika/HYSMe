@@ -12,6 +12,7 @@
           </elementProp>
         </collectionProp>
       </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
     </TestPlan>
     <hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="One ADMIN user - create, update and clean up one pet">
@@ -57,7 +58,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-	&quot;UserName&quot;:&quot;${__P(adminEmail,admin@example.com)}&quot;,&#xd;
+	&quot;UserName&quot;:&quot;${__P(adminEmail,admin@email.com)}&quot;,&#xd;
 	&quot;password&quot;:&quot;${__P(adminPassword,Admin01!)}&quot;&#xd;
 }</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
@@ -125,7 +126,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET all pets">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET all pets" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -190,7 +191,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST create test pet">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST create test pet" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -220,7 +221,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="POST pet returns successful created record">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="POST pet returns successful created record" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">import groovy.json.JsonSlurper
@@ -234,7 +235,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
             <stringProp name="filename"></stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract created pet ID">
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract created pet ID" enabled="true">
             <stringProp name="JSONPostProcessor.referenceNames">petId</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.petId</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
@@ -279,7 +280,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET created pet by ID">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET created pet by ID" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -292,7 +293,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || !
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="GET by ID returns the created pet">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="GET by ID returns the created pet" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">import groovy.json.JsonSlurper
@@ -306,7 +307,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
             <stringProp name="filename"></stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
             <boolProp name="ResultCollector.error_logging">false</boolProp>
             <objProp>
               <name>saveConfig</name>
@@ -344,7 +345,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PUT update test pet">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="PUT update test pet" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -374,7 +375,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="PUT returns updated pet">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="PUT returns updated pet" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">import groovy.json.JsonSlurper
@@ -388,7 +389,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
             <stringProp name="filename"></stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
             <boolProp name="ResultCollector.error_logging">false</boolProp>
             <objProp>
               <name>saveConfig</name>
@@ -426,7 +427,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE test pet (ADMIN only)">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE test pet (ADMIN only)" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -439,7 +440,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true || r
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="DELETE succeeds">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="DELETE succeeds" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">import groovy.json.JsonSlurper
@@ -453,7 +454,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true) {
             <stringProp name="filename"></stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
             <boolProp name="ResultCollector.error_logging">false</boolProp>
             <objProp>
               <name>saveConfig</name>
@@ -491,7 +492,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true) {
           </ResultCollector>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET deleted pet confirms cleanup">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET deleted pet confirms cleanup" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">${__P(petsPort,7001)}</stringProp>
           <stringProp name="HTTPSampler.protocol">${__P(protocol,https)}</stringProp>
@@ -504,7 +505,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != true) {
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Deleted pet is no longer found">
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Deleted pet is no longer found" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">import groovy.json.JsonSlurper
@@ -518,7 +519,7 @@ if (prev.getResponseCode() != &apos;200&apos; || response.isSuccess != false || 
             <stringProp name="filename"></stringProp>
           </JSR223Assertion>
           <hashTree/>
-          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
             <boolProp name="ResultCollector.error_logging">false</boolProp>
             <objProp>
               <name>saveConfig</name>

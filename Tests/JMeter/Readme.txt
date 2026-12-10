@@ -12,7 +12,7 @@ https://jmeter.apache.org/download_jmeter.cgi
 Bin/jmeter.bat - GUI
 
 - Tests
-  - 01_RegisterUsers.jmx registers and verifies the 100 or 500 accounts in test_users_100.csv, test_users_500.csv.
+  - 01_RegisterUsers.jmx registers and verifies accounts from its CSV (defaults to all 500 rows in test_users_500.csv). The 100-row test_users_100.csv account set is included in that 500-row file.
   - Use a test database. The CSV Data Set in these existing plans currently uses an absolute path; update its filename if you run them from another location.
   - Restore database from backup, script folder: BackupDBsScript.bet and RestoreDBsScript.bat, before running the registration plan again.
 
@@ -49,9 +49,31 @@ Bin/jmeter.bat - GUI
   $env:ConnectionStrings__DefaultConnection='Data Source=jmeter-auth.db'; dotnet run --project .\AuthApi --launch-profile https
   $env:ConnectionStrings__DefaultConnection='Data Source=jmeter-pets.db'; dotnet run --project .\PetsApi --launch-profile https
 
-  AuthApi Development seeds its configured ADMIN account. Register test_users_100.csv in that isolated AuthApi database using the registration plan before running account-based tests. The functional plan defaults to admin@example.com and the local seed password; override them with -JadminEmail and -JadminPassword if needed. The functional plan deletes the record it creates, but stop/failure between POST and DELETE can leave that record behind.
+  AuthApi Development seeds its configured ADMIN account. Run run_01_RegisterUsers.bat against the isolated AuthApi database before account-based tests; its default 500-row CSV includes the 100 accounts used by the load/stress/endurance plans. The functional plan defaults to admin@example.com and the local seed password; override them with -JadminEmail and -JadminPassword if needed. The functional plan deletes the record it creates, but stop/failure between POST and DELETE can leave that record behind.
 
-- Run plans from Tests\\JMeter so the default CSV path resolves. The load and stress durations below include the ramp-up plus the requested fully-ramped duration:
+- Run the batch files from Explorer or Command Prompt; they change to Tests\\JMeter automatically and save a JTL plus an HTML report in Results. Set JMETER_HOME to your JMeter installation directory if it is not installed at C:\\apache-jmeter-5.6.3. Each run gets a unique output name so existing reports are not overwritten.
+
+  run_01_RegisterUsers.bat
+  run_02_SmokeTest.bat
+  run_03_PetsApiFunctionalTest.bat
+  run_04_LoadTest.bat       (choose 10, 25, 50, or 100 users)
+  run_05_StressTest.bat     (choose 25, 50, 100, 150, or 200 users)
+  run_06_SpikeTest.bat
+  run_07_EnduranceTest.bat  (choose 30 or 60 minutes)
+  run_08_NegativeTest.bat
+  run_09_PetAndSightingFunctionalTest.bat
+
+- Load/stress durations include the ramp-up plus the requested fully-ramped duration. The load profiles are 10 users/10s ramp/130s total, 25/25/325s, 50/50/350s, and 100/100/400s. Stress profiles run each selected level for 130s with a 10s ramp. Endurance uses 20 users and runs 1820s or 3620s to provide 30 or 60 minutes at full load after ramp-up.
+
+- You can pass extra JMeter properties to any wrapper, for example:
+
+  run_04_LoadTest.bat -Jprotocol=http -JauthPort=5001 -JpetsPort=5002
+  run_09_PetAndSightingFunctionalTest.bat -Jthreads=10
+  run_09_PetAndSightingFunctionalTest.bat -JusersFile=test_users_500.csv -Jthreads=50
+
+  For docker-compose.test.yml, use the HTTP protocol and ports shown above. The host remains localhost. Ensure the CSV has a registered account for every thread; the load/stress/endurance CSV is recycled, and the 150/200-user stress profiles reuse the 100 registered accounts. Registration and the pet/sighting journey write data; use dedicated test databases. Monitor the APIs/database during load and stop manually if they become unstable. Avoid View Results Tree; review JTL files or the generated HTML reports instead.
+
+- Can also run plans from Tests\\JMeter so the default CSV path resolves. The load and stress durations below include the ramp-up plus the requested fully-ramped duration:
 
   jmeter.bat -n -t 02_SmokeTest.jmx -l smoke.jtl
   jmeter.bat -n -t 04_LoadTest.jmx -l load-10.jtl -Jthreads=10 -JrampUp=10 -JdurationSeconds=130
@@ -69,5 +91,3 @@ Bin/jmeter.bat - GUI
   jmeter.bat -n -t 07_EnduranceTest.jmx -l endurance.jtl -JdurationSeconds=1820
   jmeter.bat -n -t 07_EnduranceTest.jmx -l endurance-60m.jtl -JdurationSeconds=3620
   jmeter.bat -n -t 08_NegativeTest.jmx -l negative.jtl
-
-- For docker-compose.test.yml ports, pass -Jprotocol=http -JauthPort=5001 -JpetsPort=5002. All plans keep the host fixed to localhost. The load/stress/soak CSV is recycled; the 150/200-user stress stages reuse the 100 registered accounts. Monitor the APIs/database during load and stop manually if they become unstable; avoid View Results Tree and use the JTL/Summary Report or HTML report.

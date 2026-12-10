@@ -52,6 +52,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "JMETER", "JMETER", "{A9CE64
 		Tests\JMeter\08_NegativeTest.jmx = Tests\JMeter\08_NegativeTest.jmx
 		Tests\JMeter\09_PetAndSightingFunctionalTest.jmx = Tests\JMeter\09_PetAndSightingFunctionalTest.jmx
 		Tests\JMeter\Readme.txt = Tests\JMeter\Readme.txt
+		Tests\JMeter\run_01_RegisterUsers.bat = Tests\JMeter\run_01_RegisterUsers.bat
+		Tests\JMeter\run_02_SmokeTest.bat = Tests\JMeter\run_02_SmokeTest.bat
+		Tests\JMeter\run_03_PetsApiFunctionalTest.bat = Tests\JMeter\run_03_PetsApiFunctionalTest.bat
+		Tests\JMeter\run_04_LoadTest.bat = Tests\JMeter\run_04_LoadTest.bat
+		Tests\JMeter\run_05_StressTest.bat = Tests\JMeter\run_05_StressTest.bat
+		Tests\JMeter\run_06_SpikeTest.bat = Tests\JMeter\run_06_SpikeTest.bat
+		Tests\JMeter\run_07_EnduranceTest.bat = Tests\JMeter\run_07_EnduranceTest.bat
+		Tests\JMeter\run_08_NegativeTest.bat = Tests\JMeter\run_08_NegativeTest.bat
+		Tests\JMeter\run_09_PetAndSightingFunctionalTest.bat = Tests\JMeter\run_09_PetAndSightingFunctionalTest.bat
+		Tests\JMeter\run_jmeter_test.bat = Tests\JMeter\run_jmeter_test.bat
 		Tests\JMeter\test_users_100.csv = Tests\JMeter\test_users_100.csv
 		Tests\JMeter\test_users_500.csv = Tests\JMeter\test_users_500.csv
 	EndProjectSection
