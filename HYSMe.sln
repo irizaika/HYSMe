@@ -16,7 +16,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.dockerignore = .dockerignore
 		.gitignore = .gitignore
 		global.json = global.json
-		WebApiPlayWrightTests\Readme.txt = WebApiPlayWrightTests\Readme.txt
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{36A1EE40-2189-4B7F-809D-A63B51E1B03A}"
@@ -33,9 +32,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{7A20
 	ProjectSection(SolutionItems) = preProject
 		scripts\BackupDBsScript.bat = scripts\BackupDBsScript.bat
 		docker-compose.test.yml = docker-compose.test.yml
+		README.md = README.md
 		scripts\RestoreDBsScript.bat = scripts\RestoreDBsScript.bat
+		run-performance-docker.ps1 = run-performance-docker.ps1
+		run-performance-suite-docker.ps1 = run-performance-suite-docker.ps1
 		runtestdotnet.ps1 = runtestdotnet.ps1
 		runteste2e.ps1 = runteste2e.ps1
+		stop-performance-docker.ps1 = stop-performance-docker.ps1
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingApi", "MessagingApi\MessagingApi.csproj", "{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}"
@@ -64,6 +67,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "JMETER", "JMETER", "{A9CE64
 		Tests\JMeter\run_jmeter_test.bat = Tests\JMeter\run_jmeter_test.bat
 		Tests\JMeter\test_users_100.csv = Tests\JMeter\test_users_100.csv
 		Tests\JMeter\test_users_500.csv = Tests\JMeter\test_users_500.csv
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "db", "db", "{5A7E91FE-EE69-4973-8FF7-E85B5FF8AB86}"
+	ProjectSection(SolutionItems) = preProject
+		db\BackupDBsForDockerScript.bat = db\BackupDBsForDockerScript.bat
+		db\RestoreDBsForDockerScript.bat = db\RestoreDBsForDockerScript.bat
 	EndProjectSection
 EndProject
 Global
@@ -119,6 +128,7 @@ Global
 		{5A1CE7B7-80DF-468E-BA76-5E4C8CD4F737} = {36A1EE40-2189-4B7F-809D-A63B51E1B03A}
 		{7A2045F9-16EA-4AF3-9D11-5431188FF538} = {969C3545-D3AD-461D-8771-CE94A964F039}
 		{A9CE64C7-04C3-4BCC-9885-B5D11B0C9FC2} = {36A1EE40-2189-4B7F-809D-A63B51E1B03A}
+		{5A7E91FE-EE69-4973-8FF7-E85B5FF8AB86} = {969C3545-D3AD-461D-8771-CE94A964F039}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {64936EF2-47B9-411D-ACD7-44651B86931E}

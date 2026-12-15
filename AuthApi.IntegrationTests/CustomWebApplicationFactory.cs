@@ -43,7 +43,7 @@ namespace AuthApi.IntegrationTests
 
             using var scope = host.Services.CreateScope();
 
-            RoleSeeder.SeedAsync(scope.ServiceProvider)
+            InitialDataSeeder.SeedAsync(scope.ServiceProvider)
                 .GetAwaiter()
                 .GetResult();
 
