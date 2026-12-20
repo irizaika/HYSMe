@@ -24,7 +24,7 @@ namespace WebApp.Services
             {
                 var client = _httpClientFactory.CreateClient("HYSMeApi");
 
-                var message = new HttpRequestMessage
+                using var message = new HttpRequestMessage
                 {
                     RequestUri = new Uri(requestDto.Url),
                     Method = requestDto.ApiType switch
@@ -41,6 +41,7 @@ namespace WebApp.Services
                 if (withBearer)
                 {
                     var token = _tokenProvider.GetToken();
+
                     message.Headers.Authorization =
                         new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
                 }
@@ -53,12 +54,33 @@ namespace WebApp.Services
                         "application/json");
                 }
 
-                var response = await client.SendAsync(message);
+                using var response = await client.SendAsync(message);
+
+                // Handle successful responses without a body (204).
+                if (response.StatusCode == System.Net.HttpStatusCode.NoContent)
+                {
+                    return new ApiResponse<T>
+                    {
+                        IsSuccess = true,
+                        Message = "Operation completed successfully"
+                    };
+                }
 
                 var content = await response.Content.ReadAsStringAsync();
 
-                // try to deserialize ApiResponse<T>
-                var apiResponse = JsonConvert.DeserializeObject<ApiResponse<T>>(content);
+                if (string.IsNullOrWhiteSpace(content))
+                {
+                    return new ApiResponse<T>
+                    {
+                        IsSuccess = response.IsSuccessStatusCode,
+                        Message = response.IsSuccessStatusCode
+                            ? "Operation completed successfully"
+                            : $"Request failed: {response.StatusCode}"
+                    };
+                }
+
+                var apiResponse =
+                    JsonConvert.DeserializeObject<ApiResponse<T>>(content);
 
                 if (apiResponse == null)
                 {
@@ -69,19 +91,15 @@ namespace WebApp.Services
                     };
                 }
 
-                // Override success flag if HTTP failed
                 if (!response.IsSuccessStatusCode)
                 {
                     apiResponse.IsSuccess = false;
                 }
 
                 return apiResponse;
-
             }
             catch (Exception ex)
             {
-                
-
                 return new ApiResponse<T>
                 {
                     IsSuccess = false,
@@ -89,5 +107,6 @@ namespace WebApp.Services
                 };
             }
         }
+
     }
 }

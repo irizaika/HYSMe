@@ -1,6 +1,7 @@
 ﻿
 using Contracts.Models.Message;
 using MessagingApi.Data;
+using MessagingApi.Models;
 using MessagingApi.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,6 +44,43 @@ public class MessagingService : IMessagingService
             conversationId,
             page,
             pageSize);
+    }
+
+    public async Task<MessageDto?> SendMessageAsync(
+        Guid conversationId,
+        string currentUserId,
+        string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+
+        var trimmedText = text.Trim();
+        if (trimmedText.Length > 2000)
+            throw new ArgumentOutOfRangeException(nameof(text));
+
+        if (!await IsParticipantAsync(conversationId, currentUserId))
+            return null;
+
+        var message = new Message
+        {
+            Id = Guid.NewGuid(),
+            ConversationId = conversationId,
+            SenderUserId = currentUserId,
+            Text = trimmedText,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _db.Messages.Add(message);
+        await _db.SaveChangesAsync();
+
+        return new MessageDto
+        {
+            Id = message.Id,
+            ConversationId = message.ConversationId,
+            SenderUserId = message.SenderUserId,
+            Text = message.Text,
+            CreatedAt = message.CreatedAt
+        };
     }
 
     // --------------------------------------------------

@@ -4,7 +4,7 @@
     {
         public Guid Id { get; set; }
 
-        public Guid? PetReportId { get; set; }
+        public int PetReportId { get; set; }
 
         public DateTime CreatedAt { get; set; }
 

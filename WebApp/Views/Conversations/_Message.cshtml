@@ -1,0 +1,17 @@
+﻿@model Contracts.Models.Message.MessageDto
+
+@{
+    var isCurrentUser = (bool)ViewData["IsCurrentUser"]!;
+}
+
+<div class="d-flex @(isCurrentUser ? "justify-content-end" : "justify-content-start") mb-3">
+    <div class="rounded px-3 py-2 @(isCurrentUser ? "bg-primary text-white" : "bg-light")"
+         style="max-width: 80%; overflow-wrap: anywhere;">
+
+        <div>@Model.Text</div>
+
+        <small class="@(isCurrentUser ? "text-white-50" : "text-muted")">
+            @Model.CreatedAt.ToLocalTime().ToString("g")
+        </small>
+    </div>
+</div>

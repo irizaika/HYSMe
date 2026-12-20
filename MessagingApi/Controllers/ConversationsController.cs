@@ -22,13 +22,12 @@ public class ConversationsController : ControllerBase
     }
 
     private string CurrentUserId =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier)
+        User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub")
         ?? throw new UnauthorizedAccessException();
 
     // POST: api/conversations
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateConversationRequestDto request)
+    public async Task<IActionResult> Create([FromBody] CreateConversationRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.OtherUserId))
         {
@@ -56,13 +55,11 @@ public class ConversationsController : ControllerBase
                 ]));
         }
 
-        var conversation = await _conversationService.CreateAsync(
-            CurrentUserId, request);
+        var conversation = await _conversationService.CreateAsync(CurrentUserId, request);
 
         if (conversation is null)
         {
-            return NotFound(
-                ApiResponse<object>.Fail(
+            return NotFound(ApiResponse<object>.Fail(
                 [
                     new Error
                     {
@@ -72,8 +69,7 @@ public class ConversationsController : ControllerBase
                 ]));
         }
 
-        return Ok(
-            ApiResponse<ConversationDto>.Success(conversation));
+        return Ok(ApiResponse<ConversationDto>.Success(conversation));
     }
 
     // GET: api/conversations

@@ -31,6 +31,15 @@ namespace WebApp.Services
             });
         }
 
+        public async Task<ApiResponse<string>?> GetPetOwnerUserIdAsync(int id)
+        {
+            return await _baseService.SendAsync<string>(new RequestDto
+            {
+                ApiType = ApiType.GET,
+                Url = SD.APIBase + $"/api/pets/{id}/owner"
+            });
+        }
+
         public async Task<ApiResponse<PetDto>?> CreatePetAsync(PetDto petDto)
         {
             ApiResponse<PetDto>? response;

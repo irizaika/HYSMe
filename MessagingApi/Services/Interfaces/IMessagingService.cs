@@ -10,6 +10,11 @@ namespace MessagingApi.Services.Interfaces
             int page,
             int pageSize);
 
+        Task<MessageDto?> SendMessageAsync(
+            Guid conversationId,
+            string currentUserId,
+            string text);
+
         Task<bool> MarkAsReadAsync(
             Guid conversationId,
             string currentUserId);

@@ -5,6 +5,6 @@
         public string OtherUserId { get; set; } = string.Empty;
 
         // Optional: associate the conversation with a pet report
-        public string? PetReportId { get; set; }
+        public int PetReportId { get; set; }
     }
 }

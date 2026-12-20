@@ -8,7 +8,7 @@
 
         public string OtherUserName { get; set; } = string.Empty;
 
-        public string? PetReportId { get; set; }
+        public int PetReportId { get; set; }
 
         public string? LastMessage { get; set; }
 

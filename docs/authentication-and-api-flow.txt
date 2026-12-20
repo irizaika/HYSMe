@@ -1,0 +1,103 @@
+HYSMe authentication and API call flow
+=======================================
+
+Overview
+--------
+The browser talks to WebApp. WebApp makes server-side HTTP requests to AuthApi,
+PetsApi, and MessagingApi. The browser does not call those APIs directly in the
+current login, pet, and conversation flows.
+
+There are two separate credentials in the WebApp session:
+
+1. The ASP.NET Core authentication cookie signs the user into WebApp. It contains
+   the claims WebApp uses for [Authorize] and User.Identity/User claims.
+2. The JWT cookie stores the access token issued by AuthApi. WebApp's
+   TokenProvider reads this token, and BaseService sends it to APIs in the
+   Authorization: Bearer <token> header.
+
+Login
+-----
+1. The user submits the login form to WebApp's AuthController.
+2. AuthController calls AuthService, which posts credentials to
+   AuthApi's POST /api/auth/login endpoint without a bearer token.
+3. AuthApi validates the credentials and returns a JWT in the login response.
+4. WebApp reads the JWT claims and signs the user into its cookie authentication
+   scheme. WebApp also stores the JWT in its token cookie via TokenProvider.
+5. The browser receives WebApp's authentication/session cookies. It does not
+   need to hold or attach an Authorization header for ordinary WebApp pages.
+
+WebApp to API requests
+----------------------
+1. A WebApp controller/service creates an HTTP request through BaseService.
+2. BaseService reads the JWT from TokenProvider and adds it as a bearer token
+   unless the call explicitly opts out (login and registration do, all lost pets list).
+3. The target API validates the JWT and uses its claims to identify the caller.
+
+Examples:
+- AuthController -> AuthService calls AuthApi at ServiceUrls:AuthAPI.
+- PetsController -> PetService calls PetsApi at ServiceUrls:API.
+- MessagesController calls MessagingApi at ServiceUrls:MessageAPI.
+- The conversation page's JavaScript posts to WebApp's /Messages/SendMessage
+  MVC endpoint. That WebApp action then calls MessagingApi through BaseService.
+
+MessagingApi to AuthApi request
+-------------------------------
+1. WebApp sends a bearer JWT to MessagingApi when it calls a protected messaging
+   endpoint.
+2. MessagingApi validates the JWT for the incoming request.
+3. ConversationService calls AuthApi's GET /api/auth/users/{userId} endpoint.
+4. The named AuthApi HttpClient has ForwardUserTokenHandler attached. The handler
+   copies the incoming Authorization: Bearer header onto the outgoing request.
+5. AuthApi validates that same user token. Its user lookup returns the requested
+   user summary or 404.
+
+The handler forwards the current user's token; it does not create a new token or
+turn MessagingApi into a service identity. Do not use this forwarding approach
+for background work without a user request. For service-initiated work, use a
+separate service identity and authorize it explicitly.
+
+JWT configuration and token issuance
+-------------------------------------
+- AuthApi is the token issuer in the current repository: AuthApi's
+  JwtTokenGenerator creates the user token during login.
+- Infrastructure/Extentions/WebApplicationBuilderExtensions.cs configures JWT
+  bearer validation for APIs using ApiSettings (Secret, Issuer, Audience).
+- AuthApi currently has its own bearer-validation setup in AuthApi/Program.cs
+  and reads ApiSettings:JwtOptions. Keep its issuer, audience, key, and signing
+  algorithm consistent with the shared API configuration.
+- Each API keeps its own configuration values; Infrastructure supplies code,
+  not environment-specific secrets.
+- The APIs currently use symmetric signing configuration. Any service that has
+  the signing secret can potentially mint tokens, so protect that secret and
+  consider moving to asymmetric signing (AuthApi signs with a private key;
+  APIs validate with a public key) as the system matures.
+
+Important authorization note
+----------------------------
+AuthApi's GET /api/auth/users/{userId} currently requires an authenticated user,
+but the shown endpoint does not restrict which user IDs the caller may look up.
+Forwarding a valid user token authenticates the caller; it does not by itself
+authorize arbitrary profile lookups. Add a policy or a narrowly scoped service
+endpoint that returns only the profile data MessagingApi needs.
+
+Current implementation checks
+-----------------------------
+- MessagingApi/Program.cs currently contains two registrations for the named
+  AuthApi HttpClient. Keep one registration, with ForwardUserTokenHandler
+  attached, and remove the redundant one to avoid confusing future changes.
+- Verify the local/deployment ServiceUrls:AuthAPI value is reachable from
+  MessagingApi, and that token validation settings match those used by AuthApi.
+- Logout signs out the WebApp authentication cookie and clears the JWT cookie.
+
+Key files
+---------
+WebApp/Controllers/AuthController.cs
+WebApp/Services/AuthService.cs
+WebApp/Services/BaseService.cs
+WebApp/Services/TokenProvider.cs
+MessagingApi/Services/ConversationService.cs
+MessagingApi/Program.cs
+Infrastructure/Helpers/ForwardUserTokenHandler.cs
+Infrastructure/Extentions/WebApplicationBuilderExtensions.cs
+AuthApi/Services/JwtTokenGenerator.cs
+AuthApi/Controllers/AuthAPIController.cs

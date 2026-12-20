@@ -16,7 +16,7 @@ namespace MessagingApi.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    PetReportId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    PetReportId = table.Column<int>(type: "INTEGER", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>

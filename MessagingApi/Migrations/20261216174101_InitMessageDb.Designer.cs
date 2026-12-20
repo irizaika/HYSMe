@@ -11,14 +11,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MessagingApi.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261127150744_InitMessageDb")]
+    [Migration("20261216174101_InitMessageDb")]
     partial class InitMessageDb
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("MessagingApi.Models.Conversation", b =>
                 {
@@ -29,8 +29,8 @@ namespace MessagingApi.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("PetReportId")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("PetReportId")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 

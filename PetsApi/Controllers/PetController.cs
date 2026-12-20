@@ -187,6 +187,24 @@ namespace PetsApi.Controllers
             }
         }
 
+        [HttpGet("{id:int}/owner")]
+        public async Task<IActionResult> GetOwnerUserId(int id)
+        {
+            var ownerUserId = await _db.Pets
+                .Where(p => p.Id == id)
+                .Select(p => p.UserId)
+                .FirstOrDefaultAsync();
+
+            if (ownerUserId is null)
+            {
+                return NotFound(
+                    ApiResponse<object>.Fail(
+                        [new Error { Field = "Pet", Message = "Pet not found" }]));
+            }
+
+            return Ok(ApiResponse<string>.Success(ownerUserId));
+        }
+
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] PetDto dto)
         {

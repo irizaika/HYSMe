@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore.Sqlite;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using SQLitePCL;
+using Infrastructure.Extentions;
+using Infrastructure.Helpers; 
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 
@@ -57,11 +59,23 @@ builder.Services.AddSwaggerGen(options =>
 
 Batteries.Init();
 
-//builder.AddAppAuthentication();
+builder.AddAppAuthentication();
 builder.Services.AddAuthorization();
 
 
 builder.Services.AddScoped<IConversationService, ConversationService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<ForwardUserTokenHandler>();
+
+builder.Services.AddHttpClient("AuthApi", client =>
+{
+    var url = builder.Configuration["ServiceUrls:AuthAPI"]
+        ?? throw new InvalidOperationException("ServiceUrls:AuthAPI is missing.");
+
+    client.BaseAddress = new Uri(url);
+})
+.AddHttpMessageHandler<ForwardUserTokenHandler>();
+
 builder.Services.AddScoped<IMessagingService, MessagingService>();
 
 builder.Services.AddSignalR();

@@ -18,6 +18,7 @@ if (builder.Environment.IsDevelopment() ||
 
 SD.APIBase = builder.Configuration["ServiceUrls:API"];
 SD.AuthAPIBase = builder.Configuration["ServiceUrls:AuthAPI"];
+SD.MessageAPIBase = builder.Configuration["ServiceUrls:MessageAPI"];
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -30,6 +31,7 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IPetSightingService, PetSightingService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IMyPetsService, MyPetsService>();
+builder.Services.AddScoped<IConversationService, ConversationService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -59,6 +61,7 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

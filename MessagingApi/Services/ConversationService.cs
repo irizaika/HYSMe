@@ -42,7 +42,7 @@ public class ConversationService : IConversationService
             throw new ArgumentException(
                 "A conversation cannot be created with yourself.");
 
-        var petReportId = ParsePetReportId(request.PetReportId);
+        var petReportId = request.PetReportId;
 
         // Verify that both users exist in AuthApi.
         var users = await Task.WhenAll(
@@ -198,7 +198,7 @@ public class ConversationService : IConversationService
     private async Task<Conversation?> FindExistingConversationAsync(
         string currentUserId,
         string otherUserId,
-        Guid? petReportId)
+       /* Guid?*/int petReportId)
     {
         return await _db.Conversations
             .Include(c => c.Participants)
@@ -237,7 +237,7 @@ public class ConversationService : IConversationService
             Id = conversation.Id,
             OtherUserId = otherUserId,
             OtherUserName = otherUser?.Name ?? otherUserId,
-            PetReportId = conversation.PetReportId?.ToString(),
+            PetReportId = conversation.PetReportId,
             LastMessage = lastMessage,
             CreatedAt = conversation.CreatedAt,
             UnreadCount = unreadCount
@@ -313,17 +313,6 @@ public class ConversationService : IConversationService
     // GENERAL HELPERS
     // --------------------------------------------------
 
-    private static Guid? ParsePetReportId(string? petReportId)
-    {
-        if (string.IsNullOrWhiteSpace(petReportId))
-            return null;
-
-        if (!Guid.TryParse(petReportId, out var id))
-            throw new ArgumentException(
-                "PetReportId must be a valid GUID.");
-
-        return id;
-    }
 
     private static bool IsParticipant(
         Conversation conversation,

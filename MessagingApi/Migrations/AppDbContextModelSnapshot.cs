@@ -15,7 +15,7 @@ namespace MessagingApi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("MessagingApi.Models.Conversation", b =>
                 {
@@ -26,8 +26,8 @@ namespace MessagingApi.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("PetReportId")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("PetReportId")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 

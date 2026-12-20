@@ -20,7 +20,7 @@ public class MessagesController : ControllerBase
         _messagingService = messagingService;
     }
 
-    private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new UnauthorizedAccessException();
+    private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub") ?? throw new UnauthorizedAccessException();
 
     // GET: api/conversations/{conversationId}/messages
     [HttpGet]
@@ -57,13 +57,31 @@ public class MessagesController : ControllerBase
         return Ok(ApiResponse<List<MessageDto>>.Success(messages));
     }
 
-    // PUT: api/conversations/{conversationId}/messages/read
-    [HttpPut("~/api/conversations/{conversationId:guid}/read")]
-    public async Task<IActionResult> MarkAsRead(Guid conversationId)
+    // POST: api/conversations/{conversationId}/messages
+    [HttpPost]
+    public async Task<IActionResult> SendMessage(
+        Guid conversationId,
+        [FromBody] CreateMessageRequestDto request)
     {
-        var success = await _messagingService.MarkAsReadAsync( conversationId, CurrentUserId);
+        if (string.IsNullOrWhiteSpace(request.Text) || request.Text.Length > 2000)
+        {
+            return BadRequest(
+                ApiResponse<object>.Fail(
+                [
+                    new Error
+                    {
+                        Field = "Text",
+                        Message = "Message text must be between 1 and 2000 characters"
+                    }
+                ]));
+        }
 
-        if (!success)
+        var message = await _messagingService.SendMessageAsync(
+            conversationId,
+            CurrentUserId,
+            request.Text);
+
+        if (message is null)
         {
             return NotFound(
                 ApiResponse<object>.Fail(
@@ -76,6 +94,29 @@ public class MessagesController : ControllerBase
                 ]));
         }
 
-        return Ok( ApiResponse<object>.Success(message: "Messages marked as read"));
+        return Ok(ApiResponse<MessageDto>.Success(message));
+    }
+
+    // PUT: api/conversations/{conversationId}/messages/read
+    [HttpPut("read")]
+    public async Task<IActionResult> MarkAsRead(Guid conversationId)
+    {
+        var success = await _messagingService.MarkAsReadAsync(conversationId, CurrentUserId);
+
+        if (!success)
+        {
+            return NotFound(
+                ApiResponse<object>.Fail(
+                [
+                    new Error
+                {
+                    Field = "Conversation",
+                    Message = "Conversation not found"
+                }
+                ])
+            );
+        }
+
+        return NoContent();
     }
 }

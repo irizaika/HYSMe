@@ -1,4 +1,3 @@
-using PetsApi.Extensions;
 using PetsApi.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
@@ -9,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using SQLitePCL;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using Infrastructure.Extentions;
 
 
 var builder = WebApplication.CreateBuilder(args);
