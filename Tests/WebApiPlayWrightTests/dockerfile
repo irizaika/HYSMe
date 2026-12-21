@@ -1,0 +1,20 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+WORKDIR /src
+
+COPY ["Tests/WebApiPlayWrightTests/WebApiPlayWrightTests.csproj", "Tests/WebApiPlayWrightTests/"]
+COPY ["Contracts/Contracts.csproj", "Contracts/"]
+
+RUN dotnet restore "Tests/WebApiPlayWrightTests/WebApiPlayWrightTests.csproj"
+
+COPY . .
+
+RUN dotnet build "Tests/WebApiPlayWrightTests/WebApiPlayWrightTests.csproj" \
+    -c Release \
+    --no-restore
+
+RUN pwsh Tests/WebApiPlayWrightTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+WORKDIR /src/Tests/WebApiPlayWrightTests
+
+ENTRYPOINT ["dotnet", "test", "--no-build", "-c", "Release"]

@@ -36,18 +36,21 @@ public class PetListTests : AuthenticatedPageTest
     {
         await Page.GotoAsync("/Pets");
 
+        var petsContainer = Page.Locator("#petsContainer");
 
-        await Page
-            .GetByRole(
-                AriaRole.Button,
-                new() { Name = "2" })
+        var firstPageContent = await petsContainer.InnerTextAsync();
+
+        await Page.GetByRole(
+            AriaRole.Button,
+            new() { Name = "2", Exact = true })
             .ClickAsync();
 
+        await Expect(
+            Page.Locator(".page-btn.active"))
+            .ToHaveTextAsync("2");
 
-        await Expect(Page)
-            .ToHaveURLAsync(
-                new Regex("page=2")
-            );
+        await Expect(petsContainer)
+            .Not.ToHaveTextAsync(firstPageContent);
     }
 
 

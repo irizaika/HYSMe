@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PetsApi\PetsApi.csproj" />
+    <ProjectReference Include="..\..\PetsApi\PetsApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -200,8 +200,7 @@ public class AuthControllerAssignRoleTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var content = await IntegrationTestHelper
-            .ReadResponseAsync<LoginResponseDto>(response);
+        var content = await IntegrationTestHelper.ReadResponseAsync<LoginResponseDto>(response);
 
         IntegrationTestHelper.AssertSuccess(content);
 

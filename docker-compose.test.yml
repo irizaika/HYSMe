@@ -3,7 +3,7 @@ services:
   authapi:
     build:
       context: .
-      dockerfile: AuthApi/Dockerfile
+      dockerfile: AuthApi/dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Testing
       ConnectionStrings__DefaultConnection: "Data Source=/app/db/auth.db"
@@ -15,7 +15,7 @@ services:
   petsapi:
     build:
       context: .
-      dockerfile: PetsApi/Dockerfile
+      dockerfile: PetsApi/dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Testing
       ConnectionStrings__DefaultConnection: "Data Source=/app/db/pet.db"
@@ -24,28 +24,45 @@ services:
     ports:
       - "5002:8080"
 
+  messagingapi:
+    build:
+      context: .
+      dockerfile: MessagingApi/dockerfile
+    environment:
+      ServiceUrls__AuthAPI: "http://authapi:8080"
+      ASPNETCORE_ENVIRONMENT: Testing
+      ConnectionStrings__DefaultConnection: "Data Source=/app/db/message.db"
+    volumes:
+      - ./db:/app/db
+    ports:
+      - "5003:8080"
+
   webapp:
     build:
       context: .
-      dockerfile: WebApp/Dockerfile
+      dockerfile: WebApp/dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Testing
       ServiceUrls__API: "http://petsapi:8080"
       ServiceUrls__AuthAPI: "http://authapi:8080"
+      ServiceUrls__MessageAPI: "http://messagingapi:8080"
     ports:
       - "5000:8080"
     depends_on:
       - authapi
       - petsapi
+      - messagingapi
+
 
   playwright:
     build:
       context: .
-      dockerfile: WebApiPlayWrightTests/Dockerfile
+      dockerfile: Tests/WebApiPlayWrightTests/dockerfile
     environment:
       BASE_URL: "http://webapp:8080"
       AUTH_API: "http://authapi:8080"
       PETS_API: "http://petsapi:8080"
+      MESSAGING_API: "http://messagingapi:8080"
       Playwright__Headless: "true" #must be true for docker
       Playwright__SlowMo: "0"
       TEST_RESULTS_DIR: "/test-results"
@@ -56,3 +73,4 @@ services:
       - webapp
       - authapi
       - petsapi
+      - messagingapi

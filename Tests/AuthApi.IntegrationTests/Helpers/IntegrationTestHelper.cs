@@ -1,5 +1,4 @@
 ﻿using Contracts.Models;
-using System.Net;
 using System.Net.Http.Json;
 
 namespace AuthApi.IntegrationTests.Helpers;
@@ -20,11 +19,9 @@ public static class IntegrationTestHelper
         }, cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    public static async Task<ApiResponse<T>?> ReadResponseAsync<T>(
-        HttpResponseMessage response)
+    public static async Task<ApiResponse<T>?> ReadResponseAsync<T>(HttpResponseMessage response)
     {
-        return await response.Content.ReadFromJsonAsync<ApiResponse<T>>(
-            cancellationToken: TestContext.Current.CancellationToken);
+        return await response.Content.ReadFromJsonAsync<ApiResponse<T>>(cancellationToken: TestContext.Current.CancellationToken);
     }
 
     public static void AssertSuccess<T>(
@@ -39,8 +36,7 @@ public static class IntegrationTestHelper
             Assert.Equal(expectedMessage, response.Message);
     }
 
-    public static void AssertFailure<T>(
-        ApiResponse<T>? response)
+    public static void AssertFailure<T>(ApiResponse<T>? response)
     {
         Assert.NotNull(response);
         Assert.False(response.IsSuccess);

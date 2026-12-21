@@ -20,7 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AuthApi\AuthApi.csproj" />
+    <ProjectReference Include="..\..\MessagingApi\MessagingApi.csproj" />
+    <ProjectReference Include="..\MessagingApi.Testing.Helper\MessagingApi.Testing.Helper.csproj" />
   </ItemGroup>
 
   <ItemGroup>

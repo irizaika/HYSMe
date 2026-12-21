@@ -3,6 +3,7 @@ WORKDIR /src
 
 COPY ["PetsApi/PetsApi.csproj", "PetsApi/"]
 COPY ["Contracts/Contracts.csproj", "Contracts/"]
+COPY ["Infrastructure/Infrastructure.csproj", "Infrastructure/"]
 
 RUN dotnet restore "PetsApi/PetsApi.csproj"
 
