@@ -1,17 +1,20 @@
-﻿namespace MessagingApi.Models
-{   
-    public class Conversation
-    {
-        public Guid Id { get; set; }
+﻿using MessagingApi.Models;
 
-        public int PetReportId { get; set; }
+public class Conversation
+{
+    public Guid Id { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+    public int PetReportId { get; set; }
 
-        public ICollection<ConversationParticipant> Participants { get; set; }
-            = new List<ConversationParticipant>();
+    // Canonical participant pair
+    public string User1Id { get; set; } = "";
+    public string User2Id { get; set; } = "";
 
-        public ICollection<Message> Messages { get; set; }
-            = new List<Message>();
-    }
+    public DateTime CreatedAt { get; set; }
+
+    public ICollection<ConversationParticipant> Participants { get; set; }
+        = new List<ConversationParticipant>();
+
+    public ICollection<Message> Messages { get; set; }
+        = new List<Message>();
 }

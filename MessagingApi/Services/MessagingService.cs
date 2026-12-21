@@ -22,44 +22,44 @@ public class MessagingService : IMessagingService
     // GET MESSAGES
     // --------------------------------------------------
 
-    public async Task<List<MessageDto>?> GetMessagesAsync(
-        Guid conversationId,
-        string currentUserId,
-        int page,
-        int pageSize)
+    public async Task<List<MessageDto>?> GetMessagesAsync(Guid conversationId, string currentUserId, int page, int pageSize)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
 
         if (page < 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(page));
+        }
 
         if (pageSize < 1 || pageSize > MaxPageSize)
+        { 
             throw new ArgumentOutOfRangeException(nameof(pageSize));
+        }
 
         // Verify conversation access.
         if (!await IsParticipantAsync(conversationId, currentUserId))
+        { 
             return null;
+        }
 
-        return await GetMessagesPageAsync(
-            conversationId,
-            page,
-            pageSize);
+        return await GetMessagesPageAsync(conversationId, page, pageSize);
     }
 
-    public async Task<MessageDto?> SendMessageAsync(
-        Guid conversationId,
-        string currentUserId,
-        string text)
+    public async Task<MessageDto?> SendMessageAsync(Guid conversationId, string currentUserId, string text)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
         var trimmedText = text.Trim();
         if (trimmedText.Length > 2000)
+        {
             throw new ArgumentOutOfRangeException(nameof(text));
+        }
 
         if (!await IsParticipantAsync(conversationId, currentUserId))
+        {
             return null;
+        }
 
         var message = new Message
         {
@@ -87,19 +87,17 @@ public class MessagingService : IMessagingService
     // MARK MESSAGES AS READ
     // --------------------------------------------------
 
-    public async Task<bool> MarkAsReadAsync(
-        Guid conversationId,
-        string currentUserId)
+    public async Task<bool> MarkAsReadAsync(Guid conversationId, string currentUserId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
 
         var participant = await _db.ConversationParticipants
-            .FirstOrDefaultAsync(p =>
-                p.ConversationId == conversationId &&
-                p.UserId == currentUserId);
+            .FirstOrDefaultAsync(p => p.ConversationId == conversationId && p.UserId == currentUserId);
 
         if (participant is null)
+        {
             return false;
+        }
 
         // Get the latest message in the conversation.
         var lastMessageId = await _db.Messages
@@ -120,24 +118,16 @@ public class MessagingService : IMessagingService
     // PARTICIPANT VALIDATION
     // --------------------------------------------------
 
-    private async Task<bool> IsParticipantAsync(
-        Guid conversationId,
-        string userId)
+    private async Task<bool> IsParticipantAsync(Guid conversationId, string userId)
     {
-        return await _db.ConversationParticipants
-            .AnyAsync(p =>
-                p.ConversationId == conversationId &&
-                p.UserId == userId);
+        return await _db.ConversationParticipants.AnyAsync(p => p.ConversationId == conversationId && p.UserId == userId);
     }
 
     // --------------------------------------------------
     // MESSAGE PAGINATION
     // --------------------------------------------------
 
-    private async Task<List<MessageDto>> GetMessagesPageAsync(
-        Guid conversationId,
-        int page,
-        int pageSize)
+    private async Task<List<MessageDto>> GetMessagesPageAsync(Guid conversationId, int page, int pageSize)
     {
         return await _db.Messages
             .AsNoTracking()

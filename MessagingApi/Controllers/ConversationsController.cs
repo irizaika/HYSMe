@@ -15,15 +15,12 @@ public class ConversationsController : ControllerBase
 {
     private readonly IConversationService _conversationService;
 
-    public ConversationsController(
-        IConversationService conversationService)
+    public ConversationsController(IConversationService conversationService)
     {
         _conversationService = conversationService;
     }
 
-    private string CurrentUserId =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub")
-        ?? throw new UnauthorizedAccessException();
+    private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub") ?? throw new UnauthorizedAccessException();
 
     // POST: api/conversations
     [HttpPost]

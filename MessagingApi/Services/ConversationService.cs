@@ -15,9 +15,7 @@ public class ConversationService : IConversationService
     private readonly AppDbContext _db;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public ConversationService(
-        AppDbContext db,
-        IHttpClientFactory httpClientFactory)
+    public ConversationService(AppDbContext db, IHttpClientFactory httpClientFactory)
     {
         _db = db;
         _httpClientFactory = httpClientFactory;
@@ -27,9 +25,7 @@ public class ConversationService : IConversationService
     // CREATE CONVERSATION
     // --------------------------------------------------
 
-    public async Task<ConversationDto?> CreateAsync(
-        string currentUserId,
-        CreateConversationRequestDto request)
+    public async Task<ConversationDto?> CreateAsync(string currentUserId, CreateConversationRequestDto request)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
         ArgumentNullException.ThrowIfNull(request);
@@ -38,44 +34,45 @@ public class ConversationService : IConversationService
 
         ArgumentException.ThrowIfNullOrWhiteSpace(otherUserId);
 
-        if (currentUserId == otherUserId)
-            throw new ArgumentException(
-                "A conversation cannot be created with yourself.");
+        if (string.Equals(currentUserId, otherUserId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("A conversation cannot be created with yourself.");
+        }
 
         var petReportId = request.PetReportId;
 
         // Verify that both users exist in AuthApi.
-        var users = await Task.WhenAll(
-            GetUserAsync(currentUserId),
-            GetUserAsync(otherUserId));
+        var users = await Task.WhenAll(GetUserAsync(currentUserId), GetUserAsync(otherUserId));
 
         var currentUser = users[0];
         var otherUser = users[1];
 
         if (currentUser is null || otherUser is null)
+        {
             return null;
+        }
 
         // Check whether this conversation already exists.
-        var existingConversation = await FindExistingConversationAsync(
-            currentUserId,
-            otherUserId,
-            petReportId);
+        var existingConversation = await FindExistingConversationAsync(currentUserId, otherUserId, petReportId);
 
         if (existingConversation is not null)
         {
-            return await MapToDtoAsync(
-                existingConversation,
-                currentUserId,
-                otherUser);
+            return await MapToDtoAsync(existingConversation, currentUserId, otherUser);
         }
 
         // Create a new conversation.
         var now = DateTime.UtcNow;
 
+        var userIds = new[] { currentUserId, otherUserId } 
+        .OrderBy(id => id, StringComparer.Ordinal)
+        .ToArray();
+
         var conversation = new Conversation
         {
             Id = Guid.NewGuid(),
             PetReportId = petReportId,
+            User1Id = userIds[0],
+            User2Id = userIds[1],
             CreatedAt = now,
 
             Participants =
@@ -93,23 +90,35 @@ public class ConversationService : IConversationService
             ]
         };
 
-        _db.Conversations.Add(conversation);
+        try
+        {
+            _db.Conversations.Add(conversation);
+            await _db.SaveChangesAsync();
+        }
+        // catch duplicates
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException sqliteEx && sqliteEx.SqliteExtendedErrorCode == 2067)
+        {
+            // Another request may have created this conversation.
+            _db.ChangeTracker.Clear();
 
-        await _db.SaveChangesAsync();
+            var existing = await FindExistingConversationAsync(currentUserId, otherUserId, petReportId);
 
-        return await MapToDtoAsync(
-            conversation,
-            currentUserId,
-            otherUser);
+            if (existing is not null)
+            {
+                return await MapToDtoAsync(existing, currentUserId, otherUser);
+            }
+
+            throw;
+        }
+
+        return await MapToDtoAsync(conversation, currentUserId, otherUser);
     }
 
     // --------------------------------------------------
     // GET CONVERSATION BY ID
     // --------------------------------------------------
 
-    public async Task<ConversationDto?> GetByIdAsync(
-        Guid conversationId,
-        string currentUserId)
+    public async Task<ConversationDto?> GetByIdAsync(Guid conversationId, string currentUserId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
 
@@ -119,36 +128,35 @@ public class ConversationService : IConversationService
             .FirstOrDefaultAsync(c => c.Id == conversationId);
 
         if (conversation is null || !IsParticipant(conversation, currentUserId))
+        {
             return null;
+        }
 
         var otherUserId = GetOtherUserId(conversation, currentUserId);
         var otherUser = await GetUserAsync(otherUserId);
 
-        return await MapToDtoAsync(
-            conversation,
-            currentUserId,
-            otherUser);
+        return await MapToDtoAsync(conversation,  currentUserId, otherUser);
     }
 
     // --------------------------------------------------
     // GET ALL USER CONVERSATIONS
     // --------------------------------------------------
 
-    public async Task<List<ConversationDto>> GetMyConversationsAsync(
-        string currentUserId)
+    public async Task<List<ConversationDto>> GetMyConversationsAsync(string currentUserId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentUserId);
 
         var conversations = await _db.Conversations
             .AsNoTracking()
             .Include(c => c.Participants)
-            .Where(c => c.Participants.Any(
-                p => p.UserId == currentUserId))
+            .Where(c => c.Participants.Any(p => p.UserId == currentUserId))
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync();
 
         if (conversations.Count == 0)
+        {
             return [];
+        }
 
         // Get all other participant IDs.
         var otherUserIds = conversations
@@ -158,8 +166,7 @@ public class ConversationService : IConversationService
             .ToList();
 
         // Retrieve user profiles in parallel.
-        var users = await Task.WhenAll(
-            otherUserIds.Select(GetUserAsync));
+        var users = await Task.WhenAll(otherUserIds.Select(GetUserAsync));
 
         var usersById = otherUserIds
             .Select((id, index) => new
@@ -174,16 +181,11 @@ public class ConversationService : IConversationService
 
         foreach (var conversation in conversations)
         {
-            var otherUserId = GetOtherUserId(
-                conversation,
-                currentUserId);
+            var otherUserId = GetOtherUserId(conversation, currentUserId);
 
             usersById.TryGetValue(otherUserId, out var otherUser);
 
-            var dto = await MapToDtoAsync(
-                conversation,
-                currentUserId,
-                otherUser);
+            var dto = await MapToDtoAsync(conversation, currentUserId, otherUser);
 
             result.Add(dto);
         }
@@ -195,42 +197,33 @@ public class ConversationService : IConversationService
     // FIND EXISTING CONVERSATION
     // --------------------------------------------------
 
-    private async Task<Conversation?> FindExistingConversationAsync(
-        string currentUserId,
-        string otherUserId,
-       /* Guid?*/int petReportId)
+    private async Task<Conversation?> FindExistingConversationAsync(string currentUserId, string otherUserId, int petReportId)
     {
+        var userIds = new[] { currentUserId, otherUserId }
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToArray();
+
         return await _db.Conversations
             .Include(c => c.Participants)
             .FirstOrDefaultAsync(c =>
                 c.PetReportId == petReportId &&
-                c.Participants.Count == 2 &&
-                c.Participants.Any(p => p.UserId == currentUserId) &&
-                c.Participants.Any(p => p.UserId == otherUserId));
+                c.User1Id == userIds[0] &&
+                c.User2Id == userIds[1]);
     }
 
     // --------------------------------------------------
     // MAP CONVERSATION TO DTO
     // --------------------------------------------------
 
-    private async Task<ConversationDto> MapToDtoAsync(
-        Conversation conversation,
-        string currentUserId,
-        UserSummaryDto? otherUser)
+    private async Task<ConversationDto> MapToDtoAsync(Conversation conversation, string currentUserId, UserSummaryDto? otherUser)
     {
-        var otherUserId = GetOtherUserId(
-            conversation,
-            currentUserId);
+        var otherUserId = GetOtherUserId(conversation, currentUserId);
 
-        var participant = conversation.Participants
-            .Single(p => p.UserId == currentUserId);
+        var participant = conversation.Participants.Single(p => p.UserId == currentUserId);
 
         var lastMessage = await GetLastMessageAsync(conversation.Id);
 
-        var unreadCount = await GetUnreadCountAsync(
-            conversation.Id,
-            currentUserId,
-            participant.LastReadMessageId);
+        var unreadCount = await GetUnreadCountAsync(conversation.Id, currentUserId, participant.LastReadMessageId);
 
         return new ConversationDto
         {
@@ -258,30 +251,22 @@ public class ConversationService : IConversationService
             .FirstOrDefaultAsync();
     }
 
-    private async Task<int> GetUnreadCountAsync(
-        Guid conversationId,
-        string currentUserId,
-        Guid? lastReadMessageId)
+    private async Task<int> GetUnreadCountAsync(Guid conversationId, string currentUserId, Guid? lastReadMessageId)
     {
         var messages = _db.Messages
             .AsNoTracking()
-            .Where(m =>
-                m.ConversationId == conversationId &&
-                m.SenderUserId != currentUserId);
+            .Where(m => m.ConversationId == conversationId && m.SenderUserId != currentUserId);
 
         if (lastReadMessageId.HasValue)
         {
             var lastReadAt = await _db.Messages
-                .Where(m =>
-                    m.Id == lastReadMessageId.Value &&
-                    m.ConversationId == conversationId)
+                .Where(m => m.Id == lastReadMessageId.Value && m.ConversationId == conversationId)
                 .Select(m => (DateTime?)m.CreatedAt)
                 .FirstOrDefaultAsync();
 
             if (lastReadAt.HasValue)
             {
-                messages = messages.Where(
-                    m => m.CreatedAt > lastReadAt.Value);
+                messages = messages.Where(m => m.CreatedAt > lastReadAt.Value);
             }
         }
 
@@ -296,17 +281,17 @@ public class ConversationService : IConversationService
     {
         var client = _httpClientFactory.CreateClient("AuthApi");
 
-        using var response = await client.GetAsync(
-            $"api/auth/users/{Uri.EscapeDataString(userId)}");
+        using var response = await client.GetAsync($"api/auth/users/{Uri.EscapeDataString(userId)}");
 
         if (response.StatusCode == HttpStatusCode.NotFound)
+        {
             return null;
+        }
 
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<UserSummaryDto>()
-            ?? throw new InvalidDataException(
-                "AuthApi returned an empty user profile.");
+            ?? throw new InvalidDataException("AuthApi returned an empty user profile.");
     }
 
     // --------------------------------------------------
@@ -314,20 +299,13 @@ public class ConversationService : IConversationService
     // --------------------------------------------------
 
 
-    private static bool IsParticipant(
-        Conversation conversation,
-        string userId)
+    private static bool IsParticipant(Conversation conversation, string userId)
     {
-        return conversation.Participants.Any(
-            p => p.UserId == userId);
+        return conversation.Participants.Any( p => p.UserId == userId);
     }
 
-    private static string GetOtherUserId(
-        Conversation conversation,
-        string currentUserId)
+    private static string GetOtherUserId(Conversation conversation, string currentUserId)
     {
-        return conversation.Participants
-            .Single(p => p.UserId != currentUserId)
-            .UserId;
+        return conversation.Participants.Single(p => p.UserId != currentUserId).UserId;
     }
 }

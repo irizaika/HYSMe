@@ -24,22 +24,19 @@ public class MessagesController : ControllerBase
 
     // GET: api/conversations/{conversationId}/messages
     [HttpGet]
-    public async Task<IActionResult> GetMessages(
-        Guid conversationId,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 30)
+    public async Task<IActionResult> GetMessages(Guid conversationId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30)
     {
         if (page < 1)
+        {
             page = 1;
+        }
 
         if (pageSize < 1 || pageSize > 100)
+        {
             pageSize = 30;
+        }
 
-        var messages = await _messagingService.GetMessagesAsync(
-            conversationId,
-            CurrentUserId,
-            page,
-            pageSize);
+        var messages = await _messagingService.GetMessagesAsync(conversationId, CurrentUserId, page, pageSize);
 
         if (messages is null)
         {
@@ -59,9 +56,7 @@ public class MessagesController : ControllerBase
 
     // POST: api/conversations/{conversationId}/messages
     [HttpPost]
-    public async Task<IActionResult> SendMessage(
-        Guid conversationId,
-        [FromBody] CreateMessageRequestDto request)
+    public async Task<IActionResult> SendMessage(Guid conversationId, [FromBody] CreateMessageRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Text) || request.Text.Length > 2000)
         {
@@ -76,10 +71,7 @@ public class MessagesController : ControllerBase
                 ]));
         }
 
-        var message = await _messagingService.SendMessageAsync(
-            conversationId,
-            CurrentUserId,
-            request.Text);
+        var message = await _messagingService.SendMessageAsync(conversationId, CurrentUserId, request.Text);
 
         if (message is null)
         {

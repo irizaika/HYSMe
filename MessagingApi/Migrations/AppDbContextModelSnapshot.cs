@@ -17,7 +17,7 @@ namespace MessagingApi.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
-            modelBuilder.Entity("MessagingApi.Models.Conversation", b =>
+            modelBuilder.Entity("Conversation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -29,9 +29,20 @@ namespace MessagingApi.Migrations
                     b.Property<int>("PetReportId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("User1Id")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("User2Id")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("PetReportId", "User1Id", "User2Id")
+                        .IsUnique();
 
                     b.ToTable("Conversations");
                 });
@@ -86,7 +97,7 @@ namespace MessagingApi.Migrations
 
             modelBuilder.Entity("MessagingApi.Models.ConversationParticipant", b =>
                 {
-                    b.HasOne("MessagingApi.Models.Conversation", null)
+                    b.HasOne("Conversation", null)
                         .WithMany("Participants")
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -95,14 +106,14 @@ namespace MessagingApi.Migrations
 
             modelBuilder.Entity("MessagingApi.Models.Message", b =>
                 {
-                    b.HasOne("MessagingApi.Models.Conversation", null)
+                    b.HasOne("Conversation", null)
                         .WithMany("Messages")
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MessagingApi.Models.Conversation", b =>
+            modelBuilder.Entity("Conversation", b =>
                 {
                     b.Navigation("Messages");
 

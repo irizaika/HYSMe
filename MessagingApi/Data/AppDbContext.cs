@@ -43,6 +43,15 @@ namespace MessagingApi.Data
             // Order conversations by creation date
             modelBuilder.Entity<Conversation>()
                 .HasIndex(c => c.CreatedAt);
+
+            modelBuilder.Entity<Conversation>()
+                .HasIndex(c => new
+                {
+                    c.PetReportId,
+                    c.User1Id,
+                    c.User2Id
+                })
+                .IsUnique();
         }
     }
 }

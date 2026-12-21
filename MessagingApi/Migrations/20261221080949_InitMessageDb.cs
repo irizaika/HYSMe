@@ -17,6 +17,8 @@ namespace MessagingApi.Migrations
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     PetReportId = table.Column<int>(type: "INTEGER", nullable: false),
+                    User1Id = table.Column<string>(type: "TEXT", nullable: false),
+                    User2Id = table.Column<string>(type: "TEXT", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
@@ -74,6 +76,12 @@ namespace MessagingApi.Migrations
                 name: "IX_Conversations_CreatedAt",
                 table: "Conversations",
                 column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Conversations_PetReportId_User1Id_User2Id",
+                table: "Conversations",
+                columns: new[] { "PetReportId", "User1Id", "User2Id" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Messages_ConversationId_CreatedAt_Id",
