@@ -1,10 +1,11 @@
 $ErrorActionPreference = "Stop"
 
+$Root = Split-Path -Parent $PSScriptRoot
 $Runner = Join-Path $PSScriptRoot "run-performance-docker.ps1"
 $Stopper = Join-Path $PSScriptRoot "stop-performance-docker.ps1"
-$BackupScript = Join-Path $PSScriptRoot "db\BackupDBsForDockerScript.bat"
-$RestoreScript = Join-Path $PSScriptRoot "db\RestoreDBsForDockerScript.bat"
-$DbDir = Join-Path $PSScriptRoot "db"
+$BackupScript = Join-Path $Root "db\BackupDBsForDockerScript.bat"
+$RestoreScript = Join-Path $Root "db\RestoreDBsForDockerScript.bat"
+$DbDir = Join-Path $Root "db"
 
 foreach ($ScriptPath in @($Runner, $Stopper, $BackupScript, $RestoreScript)) {
 	if (!(Test-Path $ScriptPath)) {

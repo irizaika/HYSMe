@@ -1,14 +1,16 @@
 
 $ErrorActionPreference = "Stop"
 
+$Root = Split-Path -Parent $PSScriptRoot
+
 Write-Host "Running unit and integration tests..." -ForegroundColor Cyan
 
 $testProjects = @(
-    ".\AuthApi.UnitTests\AuthApi.UnitTests.csproj",
-    ".\AuthApi.IntegrationTests\AuthApi.IntegrationTests.csproj",
-    ".\PetApi.IntegrationTests\PetApi.IntegrationTests.csproj",
-    ".\MessagingApi.UnitTests\MessagingApi.UnitTests.csproj",
-    ".\MessagingApi.IntegrationTests\MessagingApi.IntegrationTests.csproj"
+    (Join-Path $Root "Tests\AuthApi.UnitTests\AuthApi.UnitTests.csproj"),
+    (Join-Path $Root "Tests\AuthApi.IntegrationTests\AuthApi.IntegrationTests.csproj"),
+    (Join-Path $Root "Tests\PetApi.IntegrationTests\PetApi.IntegrationTests.csproj"),
+    (Join-Path $Root "Tests\MessagingApi.UnitTests\MessagingApi.UnitTests.csproj"),
+    (Join-Path $Root "Tests\MessagingApi.IntegrationTests\MessagingApi.IntegrationTests.csproj")
 )
 
 $emptyProjects = @($testProjects | Where-Object { [string]::IsNullOrWhiteSpace($_) })

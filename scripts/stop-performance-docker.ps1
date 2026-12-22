@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$ComposeFile = Join-Path $PSScriptRoot "docker-compose.test.yml"
+$Root = Split-Path -Parent $PSScriptRoot
+$ComposeFile = Join-Path $Root "docker-compose.test.yml"
 
 if (!(Test-Path $ComposeFile)) {
 	throw "docker-compose.test.yml was not found: $ComposeFile"
@@ -9,7 +10,7 @@ if (!(Test-Path $ComposeFile)) {
 Write-Host "Stopping the Docker test environment..." -ForegroundColor Cyan
 Write-Host "This removes the containers and Compose network; it does not delete db\auth.db or db\pet.db."
 
-Push-Location $PSScriptRoot
+Push-Location $Root
 try {
 	docker compose -f $ComposeFile down --remove-orphans
 	if ($LASTEXITCODE -ne 0) {

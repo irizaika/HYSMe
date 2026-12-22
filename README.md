@@ -34,7 +34,10 @@ Secrets
 - Recommended: use environment variables, user-secrets for local development, or a secret store (Azure Key Vault, AWS Secrets Manager) in production.
 
 Tests
-- Run tests with: `dotnet test` from the solution root or run individual test projects.
+- Run tests with: `dotnet test` from the solution root or `.\scripts\runtestdotnet.ps1` in PowerShell.
+- Run Playwright E2E tests with `.\scripts\runteste2e.ps1`.
+- Run performance tests with `.\scripts\run-performance-docker.ps1 -Test Smoke`; the full suite is `.\scripts\run-performance-suite-docker.ps1`.
+- Repository-level PowerShell scripts are kept in `scripts`; JMeter launchers stay beside their plans in `Tests/JMeter`, and database scripts stay in `db`.
 - Playwright auth-flow tests use a unique `pw-` email address and call `POST /test/reset-playwright-user?email=...` before and after the test. This endpoint exists only in Development/Testing and deletes only the specified `pw-` user; it does not clear unrelated accounts or other database tables.
 - To run the Playwright stack, use `docker compose -f docker-compose.test.yml up --build --abort-on-container-exit playwright`.
 - Test databases are persisted in `db/auth.db` and `db/pet.db` through a bind mount. The auth-flow test's scoped cleanup removes its `pw-` users. For a full reset, stop the stack before removing the disposable test database files; the Testing environment skips automatic migrations, so recreate/apply the schema before starting the stack again. Never remove a development or production database to clean test data.

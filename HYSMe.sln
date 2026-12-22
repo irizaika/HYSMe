@@ -34,11 +34,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{7A20
 		docker-compose.test.yml = docker-compose.test.yml
 		README.md = README.md
 		scripts\RestoreDBsScript.bat = scripts\RestoreDBsScript.bat
-		run-performance-docker.ps1 = run-performance-docker.ps1
-		run-performance-suite-docker.ps1 = run-performance-suite-docker.ps1
-		runtestdotnet.ps1 = runtestdotnet.ps1
-		runteste2e.ps1 = runteste2e.ps1
-		stop-performance-docker.ps1 = stop-performance-docker.ps1
+		scripts\run-performance-docker.ps1 = scripts\run-performance-docker.ps1
+		scripts\run-performance-suite-docker.ps1 = scripts\run-performance-suite-docker.ps1
+		scripts\runtestdotnet.ps1 = scripts\runtestdotnet.ps1
+		scripts\runteste2e.ps1 = scripts\runteste2e.ps1
+		scripts\stop-performance-docker.ps1 = scripts\stop-performance-docker.ps1
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingApi", "MessagingApi\MessagingApi.csproj", "{8E23D050-D26E-4B93-A3E1-CCE5D5695EE6}"

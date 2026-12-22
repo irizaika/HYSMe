@@ -1,5 +1,8 @@
 $ErrorActionPreference = "Stop"
 
+$Root = Split-Path -Parent $PSScriptRoot
+$ComposeFile = Join-Path $Root "docker-compose.test.yml"
+
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host " Running Playwright E2E tests" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
@@ -8,7 +11,7 @@ $exitCode = 0
 
 try {
     docker compose `
-        -f docker-compose.test.yml `
+        -f $ComposeFile `
         up `
         --build `
         --exit-code-from playwright `
@@ -22,7 +25,7 @@ finally {
     Write-Host "Stopping test environment..." -ForegroundColor Cyan
 
     docker compose `
-        -f docker-compose.test.yml `
+        -f $ComposeFile `
         down `
         --volumes `
         --remove-orphans

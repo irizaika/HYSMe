@@ -26,7 +26,7 @@ $ErrorActionPreference = "Stop"
 # CONFIGURATION
 # ==========================================
 
-$Root = $PSScriptRoot
+$Root = Split-Path -Parent $PSScriptRoot
 
 $ComposeFile = Join-Path $Root "docker-compose.test.yml"
 $JMeterDir = Join-Path $Root "Tests\JMeter"
@@ -268,13 +268,13 @@ finally {
 
     if ($StopAfter) {
         Write-Host "Stopping the Docker environment..."
-        & "$PSScriptRoot\stop-performance-docker.ps1"
+        & (Join-Path $PSScriptRoot "stop-performance-docker.ps1")
     }
     else
     {
         Write-Host ""
         Write-Host "The test script does not stop the Docker environment automatically."
-        Write-Host "If it is running, stop it with: .\stop-performance-docker.ps1 or run it with the -StopAfter switch in the test script"
+        Write-Host "If it is running, stop it with: .\scripts\stop-performance-docker.ps1 or run it with the -StopAfter switch in the test script"
     }
 }
 
