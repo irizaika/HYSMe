@@ -24,7 +24,7 @@ if (!(Test-Path $PowerShellExe)) {
 	throw "PowerShell executable was not found: $PowerShellExe"
 }
 
-foreach ($DatabaseFile in @("auth.db", "pet.db")) {
+foreach ($DatabaseFile in @("auth.db", "pet.db", "message.db")) {
 	if (!(Test-Path (Join-Path $DbDir $DatabaseFile))) {
 		throw "Required test database was not found: db\$DatabaseFile"
 	}
@@ -33,6 +33,7 @@ foreach ($DatabaseFile in @("auth.db", "pet.db")) {
 $BackupTimestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $AuthBackupName = "authbackup-suite-$BackupTimestamp.db"
 $PetBackupName = "petbackup-suite-$BackupTimestamp.db"
+$MessageBackupName = "messagebackup-suite-$BackupTimestamp.db"
 $BackupCompleted = $false
 $SuiteExitCode = 0
 
@@ -57,7 +58,7 @@ $Tests = @(
 
 Write-Host "Running $($Tests.Count) JMeter tests sequentially." -ForegroundColor Cyan
 Write-Host "Each run writes a separate timestamped folder under Results\Docker."
-Write-Host "The original databases will be restored from these snapshots: $AuthBackupName, $PetBackupName"
+Write-Host "The original databases will be restored from these snapshots: $AuthBackupName, $PetBackupName, $MessageBackupName"
 Write-Host "Monitor the APIs and database, especially during stress tests. Press Ctrl+C to stop the suite."
 Write-Host ""
 
@@ -73,7 +74,7 @@ try {
 	Write-Host "Backing up test databases..." -ForegroundColor Cyan
 	Push-Location $DbDir
 	try {
-		& $BackupScript $AuthBackupName $PetBackupName
+		& $BackupScript $AuthBackupName $PetBackupName $MessageBackupName
 		$BackupExitCode = $LASTEXITCODE
 	}
 	finally {
@@ -84,7 +85,7 @@ try {
 		throw "Database backup failed with exit code $BackupExitCode. No tests will run."
 	}
 
-	foreach ($BackupName in @($AuthBackupName, $PetBackupName)) {
+	foreach ($BackupName in @($AuthBackupName, $PetBackupName, $MessageBackupName)) {
 		if (!(Test-Path (Join-Path $DbDir $BackupName))) {
 			throw "Expected database backup was not created: db\$BackupName"
 		}
@@ -133,7 +134,7 @@ finally {
 		Write-Host "Restoring the original test databases..." -ForegroundColor Cyan
 		Push-Location $DbDir
 		try {
-			& $RestoreScript $AuthBackupName $PetBackupName
+			& $RestoreScript $AuthBackupName $PetBackupName $MessageBackupName
 			$RestoreExitCode = $LASTEXITCODE
 		}
 		finally {
@@ -142,7 +143,7 @@ finally {
 
 		if ($RestoreExitCode -ne 0) {
 			$SuiteExitCode = 1
-			Write-Warning "Database restore failed with exit code $RestoreExitCode. Restore manually using db\RestoreDBsForDockerScript.bat $AuthBackupName $PetBackupName."
+			Write-Warning "Database restore failed with exit code $RestoreExitCode. Restore manually using db\RestoreDBsForDockerScript.bat $AuthBackupName $PetBackupName $MessageBackupName."
 		}
 	}
 }

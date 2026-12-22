@@ -1,9 +1,9 @@
 
 @echo off
 
-echo =================================
-echo Restoring AuthApi and PetApi DBs
-echo =================================
+echo =============================================
+echo Restoring AuthApi, PetsApi, MessagingApi DBs
+echo =============================================
 
 cd ..
 
@@ -21,6 +21,18 @@ if errorlevel 1 (
     exit /b 1
 )
 
+if not exist "MessagingApi\messagebackup.db" (
+    echo ERROR: Messaging database backup not found: MessagingApi\messagebackup.db
+    exit /b 1
+)
+
+sqlite3 "MessagingApi\message.db" ".restore 'MessagingApi\messagebackup.db'"
+
+if errorlevel 1 (
+    echo Messaging database restore failed!
+    exit /b 1
+)
+
 echo.
-echo Both databases restored successfully!
+echo All three databases restored successfully!
 pause

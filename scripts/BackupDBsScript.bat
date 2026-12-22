@@ -1,9 +1,9 @@
 
 @echo off
 
-echo =================================
-echo Backing up AuthApi and PetsApi DBs
-echo =================================
+echo ===========================================
+echo Backing up AuthApi, PetsApi, MessagingApi DBs
+echo ===========================================
 
 REM Check that SQLite3 is installed
 sqlite3 --version
@@ -37,9 +37,25 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM Create backup of MessagingApi database
+if not exist "MessagingApi\message.db" (
+    echo ERROR: Messaging database not found: MessagingApi\message.db
+    exit /b 1
+)
+
 echo.
-echo =================================
-echo Both databases backed up successfully!
-echo =================================
+echo Backing up MessagingApi database...
+
+sqlite3 "MessagingApi\message.db" ".backup 'MessagingApi\messagebackup.db'"
+
+if errorlevel 1 (
+    echo Messaging database backup failed!
+    exit /b 1
+)
+
+echo.
+echo ===============================================
+echo All three databases backed up successfully!
+echo ===============================================
 
 pause
